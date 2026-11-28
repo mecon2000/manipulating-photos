@@ -312,7 +312,9 @@ def rune_block(w, h, ctx, glyph, t_frac=0.16, style="block", vertical=True, gap=
 
 CALLIG_FONT = str(Path(__file__).resolve().parent / "fonts" / "RuslanDisplay-Regular.ttf")
 TEXT_FONTS = {"ruslan": CALLIG_FONT,                     # params.font on calligraphy text
-              "norse": str(Path(__file__).resolve().parent / "fonts" / "Norse-Bold.otf")}
+              "norse": str(Path(__file__).resolve().parent / "fonts" / "Norse-Bold.otf"),
+              "wetpaint": str(Path(__file__).resolve().parent / "fonts" / "RubikWetPaint-Regular.ttf"),
+              "blackops": str(Path(__file__).resolve().parent / "fonts" / "BlackOpsOne-Regular.ttf")}
 
 
 def text_block(text, g, font=CALLIG_FONT):
@@ -365,6 +367,8 @@ def gen_runes(L, ctx, mode):
                 if i:
                     continue
                 gt = g * float(p.get("text_scale", 0.8))
+                if p.get("height"):                   # fixed glyph height, fraction of the frame height
+                    gt = float(p["height"]) * ctx.H
                 fnt = TEXT_FONTS.get(str(p.get("font", "")).lower(), CALLIG_FONT)
                 wt = float(p.get("weight", 0) or 0)  # >0 fattens the strokes (fraction of glyph height)
 

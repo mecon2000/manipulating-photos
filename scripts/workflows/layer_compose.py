@@ -1471,7 +1471,7 @@ def main():
     rc.add_argument("--zoom", type=float, help="scale the current crop about its centre (1.3 = zoom out)")
     ad = sub.add_parser("add"); ad.add_argument("piece"); ad.add_argument("--id", required=True)
     ad.add_argument("--kind", required=True); ad.add_argument("--z", default="over", choices=["under", "over"])
-    ad.add_argument("--region", default="anywhere"); ad.add_argument("--param", nargs="*")
+    ad.add_argument("--region", default="anywhere"); ad.add_argument("--param", nargs="*", action="extend")
     ad.add_argument("--after", default=""); ad.add_argument("--theme", default="added")
     ad.add_argument("--why", default=""); ad.add_argument("--off", action="store_true")
     ad.add_argument("--no-render", action="store_true")

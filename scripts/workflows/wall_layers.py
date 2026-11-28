@@ -311,6 +311,8 @@ def rune_block(w, h, ctx, glyph, t_frac=0.16, style="block", vertical=True, gap=
 
 
 CALLIG_FONT = str(Path(__file__).resolve().parent / "fonts" / "RuslanDisplay-Regular.ttf")
+TEXT_FONTS = {"ruslan": CALLIG_FONT,                     # params.font on calligraphy text
+              "norse": str(Path(__file__).resolve().parent / "fonts" / "Norse-Bold.otf")}
 
 
 def text_block(text, g, font=CALLIG_FONT):
@@ -363,33 +365,55 @@ def gen_runes(L, ctx, mode):
                 if i:
                     continue
                 gt = g * float(p.get("text_scale", 0.8))
+                fnt = TEXT_FONTS.get(str(p.get("font", "")).lower(), CALLIG_FONT)
+                wt = float(p.get("weight", 0) or 0)  # >0 fattens the strokes (fraction of glyph height)
+
+                def text_block_(t, h):
+                    b = text_block(t, h, fnt)
+                    if wt > 0:
+                        k = max(3, int(h * wt) | 1)
+                        b = np.pad(b, k)
+                        b = cv2.dilate(b, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k)))
+                    return b
                 la = [float(v) for v in str(p.get("line_angles") or "").replace(";", ",").split(",") if v.strip()]
                 if la:                                # each '/' line gets its own tilt, stacked
                     parts = [t.strip() for t in text.split("/") if t.strip()]
-                    rows = [rotate(text_block(t, gt), la[min(k, len(la) - 1)]) for k, t in enumerate(parts)]
+                    rows = [rotate(text_block_(t, gt), la[min(k, len(la) - 1)]) for k, t in enumerate(parts)]
                     W_ = max(r.shape[1] for r in rows)
                     H_ = sum(int(r.shape[0] * 0.8) for r in rows) + rows[-1].shape[0]
                     blk = np.zeros((H_, W_), np.float32)
                     y_ = 0
+                    dx = [float(v) for v in str(p.get("line_dx") or "").replace(";", ",").split(",") if v.strip()]
+                    if dx:                            # per-line x offsets (fraction of the widest line)
+                        W_ = int(W_ * (1 + max(dx) - min(0, min(dx))))
                     for k, r in enumerate(rows):
                         x_ = int(W_ * 0.12 * k) if k else 0      # later lines step right a little
+                        if dx:
+                            x_ = int(W_ * (dx[min(k, len(dx) - 1)] - min(0, min(dx))) / (1 + max(dx) - min(0, min(dx))))
                         x_ = min(x_, W_ - r.shape[1])
                         sub = blk[y_:y_ + r.shape[0], x_:x_ + r.shape[1]]
                         np.maximum(sub, r[:sub.shape[0], :sub.shape[1]], out=sub)
                         y_ += int(r.shape[0] * 0.8)
                 else:
-                    blk = text_block(text, gt)
+                    blk = text_block_(text, gt)
                     if vertical:
                         blk = np.rot90(blk, -1)
                     blk = rotate(blk, float(p["angle"]) if p.get("angle") not in (None, "") else ang)
                 if p.get("at"):                       # pin the words to a spot (normalized centre)
                     ax, ay = [float(v) for v in str(p["at"]).split(",")[:2]]
                     cx, cy = ax * ctx.W, ay * ctx.H
+                ys, xs = np.nonzero(blk > 0.02)       # trim padding so edge-flush really touches
+                if len(xs):
+                    blk = blk[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
                 m = ctx.s * 0.03                      # words must be whole: keep inside the frame
                 if blk.shape[1] > ctx.W - 2 * m:
                     blk = cv2.resize(blk, (int(ctx.W - 2 * m), int(blk.shape[0] * (ctx.W - 2 * m) / blk.shape[1])))
                 cx = min(max(cx, m + blk.shape[1] / 2), ctx.W - m - blk.shape[1] / 2)
                 cy = min(max(cy, m + blk.shape[0] / 2), ctx.H - m - blk.shape[0] / 2)
+                if p.get("edge") == "right":          # flush against the right edge
+                    cx = ctx.W - blk.shape[1] / 2
+                elif p.get("edge") == "left":
+                    cx = blk.shape[1] / 2
                 stamp(acc, blk, cx, cy)
                 continue
             stamp(acc, rotate(blk, ang), cx, cy)
@@ -404,6 +428,12 @@ def gen_runes(L, ctx, mode):
     near = gaussian_filter(acc, s * 0.01) > 0.05
     sp = (rng.random(acc.shape) < 0.012) & near & (acc < 0.1)
     acc = np.maximum(acc, gaussian_filter(sp.astype(np.float32), 0.6) * 2.5)
+    if p.get("color2"):                      # two-tone paint: color2 pools in blotches + at the rims
+        m = np.clip(0.5 + 0.45 * fbm(acc.shape, rng, s * 0.012, 3), 0, 1)
+        rim = np.clip(1 - gaussian_filter(acc, s * 0.003) * 1.6, 0, 1)
+        m = np.clip(m * 0.8 + rim * 0.7, 0, 1)[..., None]
+        rgb = np.array(hex_rgb(p.get("color")), np.float32) * (1 - m) + np.array(hex_rgb(p["color2"]), np.float32) * m
+        return Layer(rgb.astype(np.float32), np.clip(acc * float(p.get("opacity", 0.95)), 0, 1).astype(np.float32))
     return solid(ctx, p.get("color"), acc * float(p.get("opacity", 0.95)))
 
 

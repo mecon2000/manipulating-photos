@@ -500,6 +500,13 @@ def _ink_smear_procedural(L, ctx):
 
 def gen_splatter(L, ctx):
     p, s, rng = L.get("params", {}), ctx.s, ctx.rng
+    if p.get("image"):                       # a REAL splatter: grayscale PNG, white = ink, cover-fit to the frame
+        a = np.asarray(Image.open(Path(p["image"]).expanduser()).convert("L"), np.float32) / 255
+        sc = max(ctx.W / a.shape[1], ctx.H / a.shape[0])
+        a = cv2.resize(a, (max(ctx.W, int(a.shape[1] * sc + 0.5)), max(ctx.H, int(a.shape[0] * sc + 0.5))),
+                       interpolation=cv2.INTER_AREA if sc < 1 else cv2.INTER_CUBIC)
+        y0, x0 = (a.shape[0] - ctx.H) // 2, (a.shape[1] - ctx.W) // 2
+        return solid(ctx, p.get("color"), a[y0:y0 + ctx.H, x0:x0 + ctx.W] * float(p.get("opacity", 0.9)))
     cov = float(p.get("coverage", 0.12))
     big = p.get("size") == "large"
     img = np.zeros((ctx.H, ctx.W), np.float32)

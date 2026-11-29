@@ -876,7 +876,14 @@ let underNode = null, underTr = null;
 export function startUnderEdit(img, tf) {
   endUnderEdit();
   const [dx, dy, rot, sc] = tf || [0, 0, 0, 1];
-  underNode = new Konva.Image({ image: img, width: natW, height: natH, offsetX: natW / 2, offsetY: natH / 2,
+  // Box + handles hug what's actually painted (alpha bbox), not the whole frame: a full-frame
+  // layer otherwise puts every handle on the canvas edge (unreachable on a phone). The pivot
+  // stays the canvas centre (offset), so the saved tf means exactly the same thing.
+  const b = alphaBox(img);
+  underNode = new Konva.Image({ image: img, crop: { x: b.x, y: b.y, width: b.w, height: b.h },
+                                width: b.w * natW / img.naturalWidth, height: b.h * natH / img.naturalHeight,
+                                offsetX: natW / 2 - b.x * natW / img.naturalWidth,
+                                offsetY: natH / 2 - b.y * natH / img.naturalHeight,
                                 opacity: 0.55, draggable: true });
   const c = toStageCoords({ x: natW / 2 + dx * natW, y: natH / 2 + dy * natH });
   underNode.position(c);
@@ -892,6 +899,24 @@ export function startUnderEdit(img, tf) {
   underNode.on("mouseleave", () => { container.style.cursor = ""; });
   setMode("under");
   overlayLayer.batchDraw();
+}
+function alphaBox(img) {
+  const W = img.naturalWidth, H = img.naturalHeight;
+  const k = Math.max(1, Math.ceil(Math.max(W, H) / 600));          // scan a small copy
+  const w = Math.ceil(W / k), h = Math.ceil(H / k);
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  const g = c.getContext("2d"); g.drawImage(img, 0, 0, w, h);
+  let d;
+  try { d = g.getImageData(0, 0, w, h).data; } catch (e) { return { x: 0, y: 0, w: W, h: H }; }
+  let x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    if (d[(y * w + x) * 4 + 3] > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  }
+  if (x1 < 0) return { x: 0, y: 0, w: W, h: H };
+  const p = 2;                                                      // a little air around it
+  x0 = Math.max(0, (x0 - p) * k); y0 = Math.max(0, (y0 - p) * k);
+  x1 = Math.min(W, (x1 + 1 + p) * k); y1 = Math.min(H, (y1 + 1 + p) * k);
+  return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
 }
 export function setUnderOpacity(o) { if (underNode) { underNode.opacity(o); overlayLayer.batchDraw(); } }
 export function getUnderTf() {

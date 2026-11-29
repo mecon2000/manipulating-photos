@@ -1937,6 +1937,93 @@ def gen_shards(L, ctx):
     return Layer(rgb, al * float(p.get("opacity", 0.95)))
 
 
+NIGHT_MOTIFS = ["a stemmed wine glass", "a martini cocktail glass with an olive", "a shot glass", "a champagne bottle",
+                "a long-neck beer bottle", "a whiskey tumbler with ice cubes", "a bartender shaking a cocktail shaker",
+                "a round beer coaster", "an ashtray with a burning cigarette", "a disco mirror ball",
+                "a woman dancing with her arms raised", "a dancing couple", "a stiletto high-heel shoe",
+                "a vinyl record", "a vintage stage microphone", "a cocktail glass with a straw and lemon slice"]
+
+
+def motif_silhouette(motif, seed):
+    """Clean binary silhouette (float 0/1, cropped) of one object, Flux-made + cached."""
+    src = asset_image(f"solid flat black silhouette of {motif}, single object, simple bold graphic shape, "
+                      f"no details inside, no text", seed)
+    a = np.asarray(src.convert("L"), np.float32) / 255
+    m = (a < 0.5).astype(np.uint8)
+    n, lab, st, _ = cv2.connectedComponentsWithStats(m, 8)
+    if n <= 1:
+        return None
+    keep = [i for i in range(1, n) if st[i, 4] >= 0.02 * st[1:, 4].max()]
+    m = np.isin(lab, keep).astype(np.uint8)
+    cs, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+    m = np.zeros_like(m); cv2.drawContours(m, cs, -1, 1, -1)              # fill holes: one solid shape
+    ys, xs = np.nonzero(m)
+    return m[ys.min():ys.max() + 1, xs.min():xs.max() + 1].astype(np.float32)
+
+
+def gen_motif_shards(L, ctx):
+    """Torn-paper shards cut in the SHAPE of things (default: bar / nightclub objects), each
+    with an inked outline; some are outline only. params: motifs (comma list, default
+    NIGHT_MOTIFS), colors, line (outline colour), count, size (fraction of short edge),
+    outline_only (share drawn as just a line), weight (line width), rough, shadow, opacity,
+    avoid_subject (0-1)."""
+    p, s, rng = L.get("params", {}), ctx.s, ctx.rng
+    motifs = [m.strip() for m in str(p.get("motifs") or "").split(",") if m.strip()] or NIGHT_MOTIFS
+    cols = [c.strip() for c in str(p.get("colors", "#ff2fd0,#6a3cff,#ffffff")).split(",") if c.strip()]
+    line = hex_rgb(p.get("line", "#111111"))
+    n = int(p.get("count", 14)); size = float(p.get("size", 0.2)) * s
+    avoid = float(p.get("avoid_subject", 0.6)); rough = float(p.get("rough", 0.6))
+    lw = max(2, int(float(p.get("weight", 1.0)) * 0.004 * s))
+    H, W = ctx.H, ctx.W
+    rgb = np.zeros((H, W, 3), np.float32); al = np.zeros((H, W), np.float32)
+    face_zone = _face_soft(ctx, 2.2) > 0.05 if ctx.face else None
+    order = list(rng.permutation(len(motifs)))
+    for k in range(n):
+        mot = motifs[order[k % len(order)]]
+        sil = motif_silhouette(mot, int(L.get("seed", 1)) + motifs.index(mot))
+        if sil is None:
+            continue
+        tgt = size * rng.uniform(0.6, 1.35)
+        sc = tgt / max(sil.shape)
+        m = cv2.resize(sil, (max(4, int(sil.shape[1] * sc)), max(4, int(sil.shape[0] * sc))), interpolation=cv2.INTER_AREA)
+        pad = lw * 3 + int(0.01 * s)
+        m = rotate(np.pad(m, pad), rng.uniform(-35, 35))
+        # torn paper edge: wobble the silhouette boundary
+        if rough > 0:
+            w_ = fbm(m.shape, rng, max(2, 0.004 * s), 2) * rough * 0.35
+            m = np.clip((gaussian_filter(m, 1.0) - 0.5 + w_ * 0.5) * 6 + 0.5, 0, 1)
+        h, w = m.shape
+        for _try in range(10):
+            cx, cy = rng.uniform(0.02, 0.98) * W, rng.uniform(0.02, 0.98) * H
+            mi = ctx.mask[int(np.clip(cy, 0, H - 1)), int(np.clip(cx, 0, W - 1))]
+            x0, y0 = int(cx - w / 2), int(cy - h / 2)
+            X0, Y0, X1, Y1 = max(0, x0), max(0, y0), min(W, x0 + w), min(H, y0 + h)
+            if X1 <= X0 or Y1 <= Y0:
+                continue
+            if face_zone is not None and face_zone[Y0:Y1, X0:X1].any():
+                continue
+            if rng.random() > avoid * mi:
+                break
+        else:
+            continue
+        sub = m[Y0 - y0:Y1 - y0, X0 - x0:X1 - x0]
+        sl = (slice(Y0, Y1), slice(X0, X1))
+        mb = (sub > 0.5).astype(np.uint8)
+        edge = (mb - cv2.erode(mb, np.ones((3, 3), np.uint8), iterations=lw)).astype(np.float32)
+        edge = gaussian_filter(edge, 0.7)
+        if rng.random() >= float(p.get("outline_only", 0.3)):   # a paper shard in that shape
+            col = np.array(hex_rgb(cols[rng.integers(len(cols))]), np.float32)
+            if rng.random() < float(p.get("shadow", 0.5)):
+                off = int(0.005 * s)
+                shd = gaussian_filter(np.pad(sub, ((off, 0), (off, 0)))[:sub.shape[0], :sub.shape[1]], 0.004 * s) * 0.4
+                rgb[sl] *= (1 - shd[..., None]); al[sl] = np.maximum(al[sl], shd)
+            rgb[sl] = rgb[sl] * (1 - sub[..., None]) + col * sub[..., None]
+            al[sl] = np.maximum(al[sl], sub)
+        rgb[sl] = rgb[sl] * (1 - edge[..., None]) + np.array(line, np.float32) * edge[..., None]
+        al[sl] = np.maximum(al[sl], edge)
+    return Layer(rgb, al * float(p.get("opacity", 0.95)))
+
+
 def gen_cracks(L, ctx):
     """Fractal cracks running across her like split stone: branching random-walk lines,
     dark core with a pale chipped lip. The compositor keeps them off the eyes.
@@ -2449,6 +2536,7 @@ GENERATORS = {
     "pen_outline": gen_pen_outline,
     "line_screen": gen_line_screen,
     "shards": gen_shards,
+    "motif_shards": gen_motif_shards,
     "cracks": gen_cracks,
     "grunge_frame": gen_grunge_frame,
     "backdrop": gen_backdrop,

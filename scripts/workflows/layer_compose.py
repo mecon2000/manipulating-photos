@@ -792,8 +792,8 @@ def build(d, P, full=False, all_layers=False, only=None, only_seeds=None, previe
             m = np.asarray(Image.open(d / pm).convert("L").resize((W, H), Image.BILINEAR), np.float32) / 255
             raw = lay.alpha
             g0 = getattr(lay, "geom", None)
+            pre0 = getattr(lay, "_pre", None)          # read BEFORE replacing lay (was always None)
             lay = wl.Layer(lay.rgb, raw * _gf(m, 0.0015 * s), blend=lay.blend, clip=lay.clip)
-            pre0 = getattr(lay, "_pre", None)
             lay.geom = g0
             lay._key = getattr(_run_raw, "_k", None)
             lay._pre = pre0

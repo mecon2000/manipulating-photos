@@ -529,7 +529,16 @@ def build(d, P, full=False, all_layers=False, only=None, only_seeds=None, previe
     pal_name = P["base"].get("palette_name") or next(iter(pal_sets), None)
     if pal_name not in pal_sets:              # unknown name: the recipe's first palette, not a crash
         pal_name = next(iter(pal_sets), None)
-    roles = pal_sets.get(pal_name, {}) if pal_name else {}
+    roles = dict(pal_sets.get(pal_name, {}) if pal_name else {})
+    # fallbacks from the piece's plain colour list: $pal0..$palN, $dark / $light (by luminance),
+    # $ink = darkest when no named palette defines it -> "colour from the palette" works everywhere
+    _pl = [c for c in (P.get("palette") or []) if isinstance(c, str) and c.startswith("#") and len(c) == 7]
+    if _pl:
+        _lum = lambda c: 0.3 * int(c[1:3], 16) + 0.59 * int(c[3:5], 16) + 0.11 * int(c[5:7], 16)
+        _srt = sorted(_pl, key=_lum)
+        for i, c in enumerate(_pl):
+            roles.setdefault(f"pal{i}", c)
+        roles.setdefault("dark", _srt[0]); roles.setdefault("light", _srt[-1]); roles.setdefault("ink", _srt[0])
 
     def _res(v):
         if isinstance(v, str) and "$" in v:

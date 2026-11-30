@@ -91,7 +91,7 @@ function renderJobs(jobs) {
       running = true;
       const secs = Math.round(Date.now() / 1000 - j.started);
       row.innerHTML = `<span class="spin"></span><span></span>`;
-      row.lastChild.textContent = `building ${j.piece}… ${secs}s (you'll get a ping)`;
+      row.lastChild.textContent = `${j.phase ? j.phase + ": " : "building "}${j.piece}… ${secs}s (you'll get a ping)`;
     } else if (j.state === "done") {
       row.innerHTML = `✓ <a></a>`;
       row.querySelector("a").href = pieceUrl(j.piece);

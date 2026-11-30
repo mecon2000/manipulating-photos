@@ -365,17 +365,19 @@ def start_init(photo: str, recipe: str, wildness: float, crop=None,
 
     forensic = bool(json.loads((RECIPES / f"{recipe}.json").read_text()).get("forensic"))
     if forensic:        # Instinct restyles the photo first (own request folder per piece)
-        job["state"] = "waiting for instinct"
+        job["phase"] = "waiting for Instinct"     # state stays "running" (the UI keys on it)
 
     def _bg():
         try:
             if forensic:
-                with _lock(name):
+                log = COMPOSE_STATE / "forensic" / f"{name}.log"     # survives the job (ext4)
+                log.parent.mkdir(parents=True, exist_ok=True)
+                with _lock(name), open(log, "w") as lf:
                     r = subprocess.run([str(VENV_PYTHON), str(FORENSIC), "piece", recipe, "--photo", photo,
                                         "--name", name, "--wildness", args[args.index("--wildness") + 1]],
-                                       capture_output=True, text=True, env=_env(), timeout=4 * 3600)
+                                       stdout=lf, stderr=subprocess.STDOUT, text=True, env=_env(), timeout=4 * 3600)
                 if r.returncode != 0:
-                    raise RuntimeError((r.stderr or r.stdout)[-800:])
+                    raise RuntimeError(log.read_text()[-800:])
             else:
                 run_cli(name, args, timeout=1800)
             job["state"] = "done"

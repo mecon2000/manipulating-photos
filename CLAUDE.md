@@ -8,6 +8,10 @@ Photo transformation pipeline for portrait/boudoir photography. Fourteen active 
 
 **Archived / parked / superseded tools live in `ARCHIVED.md`. Read that file before answering questions about, or recommending, any of these:** `silhouette-backdrop`, `style_transfer_replicate`, `tensor_photo_workflow`, `pro_photo_workflow*`, `anya_pro_workflow`, `michaela_pro_workflow`, removed presets `glacial-veil` / `frozen-breath`, or shadow-casting in `noir-paint`.
 
+## Forensic recipe (reference → style.json → layer recipe)
+
+Trigger phrase **"forensic recipe"** (skill `~/.claude/skills/forensic-recipe`). Claude writes `<ref> style.json` per `scripts/workflows/forensic/EXTRACT.md` (no Gemini), Instinct generates sample images via `shared/send-to-instinct/forensic/<slug>/`, then `forensic_recipe.py finish` deconstructs them into `shared/deconstruct/recipes/<slug>.json` with the style palette + enhancement layers. Full flow: `scripts/workflows/forensic/PIPELINE.md`.
+
 ## Bootstrap (fresh machine)
 
 Run `./scripts/setup.sh` from the repo root. The script is idempotent and:
@@ -19,7 +23,7 @@ Run `./scripts/setup.sh` from the repo root. The script is idempotent and:
 - Runs `build_quote_db.py` once to generate `literary_quotes.{json,npy,meta.json}` for `text_overlay.py --text auto`.
 - Warns about missing `cloudflared` (needed for the public tunnel).
 
-What the script CAN'T provide: the photo catalog SQLite DB at `~/.openclaw/workspace/shared/data/photo-catalog.db` (built externally from a Lightroom catalog) and your photos themselves.
+What the script CAN'T provide: the photo catalog SQLite DB at `~/gitrep/photo-catalogging/data/photo-catalog.db` (built externally from a Lightroom catalog) and your photos themselves.
 
 After bootstrap, start the UI: `./manipulating-photos-with-ui/start-gallery.sh` (with cloudflared) or `./manipulating-photos-with-ui/batch-runner.py --no-tunnel --port 5555` (local-only). 6 tabs at `/`: Candidates / Run / Auto / Vote / Favs / Tree.
 

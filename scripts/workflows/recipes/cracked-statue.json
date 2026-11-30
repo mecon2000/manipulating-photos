@@ -1,0 +1,399 @@
+{
+  "schema": 1,
+  "name": "cracked-statue",
+  "refs": [
+    "/home/rong/.openclaw/workspace/shared/refs/artifact (6).webp"
+  ],
+  "summary": "Grunge street-poster collage: high-contrast black-and-white cracked-stone subject printed on distressed off-white paper, with a bold crimson spiky paint burst behind the head, ochre stains, scraped black edges and torn newsprint city fragments.",
+  "palette": [
+    "#E0103C",
+    "#111111",
+    "#EDE8DC",
+    "#8A8A8A",
+    "#D9C25A"
+  ],
+  "aspect": "3:4",
+  "base": {
+    "bw": true,
+    "preset": "tri-x-punch",
+    "contrast": 1.7,
+    "grain": 0.08,
+    "look": "paper",
+    "note": "Crushed blacks, bright chalky highlights, little midtone. The subject is monochrome and all colour comes from the layers around it. Surface cracks and stone texture are baked into the skin.",
+    "palette_name": "red-yellow"
+  },
+  "background": {
+    "mode": "texture",
+    "color": "$paper",
+    "note": "Weathered off-white plaster or paper with grey scraped patches, a yellow ochre wash in the top-left, and dark burnt edges."
+  },
+  "layers": [
+    {
+      "id": "paper_plaster_base",
+      "kind": "stain",
+      "z": "under",
+      "region": "anywhere",
+      "ref": 1,
+      "bbox": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "params": {
+        "color": "$paper",
+        "coverage": 0.9,
+        "opacity": 0.9,
+        "type": "water"
+      },
+      "note": "Mottled aged-paper and plaster base with grey scuffed patches, so the page looks used.",
+      "enabled": false
+    },
+    {
+      "id": "ochre_wash",
+      "kind": "wash",
+      "z": "under",
+      "region": "top",
+      "ref": 1,
+      "bbox": [
+        0.0,
+        0.0,
+        0.5,
+        0.35
+      ],
+      "params": {
+        "color": "$wash",
+        "opacity": 0.85,
+        "size": 0.45,
+        "at": "0.28,0.25",
+        "angle": 25,
+        "streak": 0.5
+      },
+      "note": "the palette's second colour as a broad streaky wash, top-left behind her (the ochre patch of the ref)",
+      "enabled": true
+    },
+    {
+      "id": "newsprint_cityscape",
+      "kind": "paper_scraps",
+      "z": "under",
+      "region": "bottom",
+      "ref": 1,
+      "bbox": [
+        0.03,
+        0.6,
+        0.7,
+        1.0
+      ],
+      "params": {
+        "color": "#2A2A2A",
+        "coverage": 0.35,
+        "opacity": 0.8,
+        "count": 6,
+        "content": "torn newsprint and skyline or building silhouettes with small headline type, some blocks tinted red"
+      },
+      "note": "Gives urban collage depth behind the subject's lower half.",
+      "enabled": true
+    },
+    {
+      "id": "red_burst",
+      "kind": "spike_burst",
+      "z": "under",
+      "region": "behind-head",
+      "ref": 1,
+      "bbox": [
+        0.12,
+        0.0,
+        0.85,
+        0.9
+      ],
+      "params": {
+        "color": "$accent",
+        "count": 26,
+        "length": 0.8,
+        "width": 0.22,
+        "angle": 125,
+        "spread": 200,
+        "core": 1.0,
+        "dry": 0.4,
+        "drops": 0.5,
+        "opacity": 1.0
+      },
+      "note": "jagged red spikes exploding from behind her head, dry-brushed along the rays",
+      "enabled": true
+    },
+    {
+      "id": "black_ink_slashes",
+      "kind": "spike_burst",
+      "z": "under",
+      "region": "top",
+      "ref": 1,
+      "bbox": [
+        0.45,
+        0.0,
+        1.0,
+        0.3
+      ],
+      "params": {
+        "color": "$ink",
+        "count": 5,
+        "length": 0.5,
+        "width": 0.1,
+        "angle": 70,
+        "spread": 160,
+        "core": 0,
+        "dry": 0.7,
+        "drops": 0.2,
+        "opacity": 0.9
+      },
+      "note": "a few thick black spikes among the red",
+      "enabled": true
+    },
+    {
+      "id": "squeegee_streaks",
+      "kind": "scrape_streaks",
+      "z": "under",
+      "region": "left",
+      "ref": 1,
+      "bbox": [
+        0.02,
+        0.15,
+        0.2,
+        0.55
+      ],
+      "params": {
+        "color": "$ink",
+        "direction": 90,
+        "width": 0.14,
+        "length": 0.7,
+        "density": 0.6,
+        "count": 2,
+        "opacity": 0.85
+      },
+      "note": "scraped dry black paint streaks down the left side",
+      "enabled": true
+    },
+    {
+      "id": "red_scrawl",
+      "kind": "calligraphy",
+      "z": "under",
+      "region": "left",
+      "ref": 1,
+      "bbox": [
+        0.2,
+        0.3,
+        0.4,
+        0.45
+      ],
+      "params": {
+        "color": "$accent",
+        "coverage": 0.05,
+        "opacity": 0.9,
+        "script": "latin brush",
+        "words": "YK",
+        "orientation": "vertical"
+      },
+      "note": "Small hand-painted red marks inside the burst, like graffiti tags.",
+      "enabled": true
+    },
+    {
+      "id": "red_splatter",
+      "kind": "splatter",
+      "z": "under",
+      "region": "around",
+      "ref": 1,
+      "bbox": [
+        0.1,
+        0.2,
+        0.7,
+        0.8
+      ],
+      "params": {
+        "color": "$accent",
+        "coverage": 0.1,
+        "opacity": 0.9,
+        "dot_count": "many",
+        "size": "small"
+      },
+      "note": "Flecks and flung streaks of red around the burst for a spontaneous feel.",
+      "enabled": true
+    },
+    {
+      "id": "subject_cutout",
+      "kind": "subject_cut",
+      "z": "over",
+      "region": "around",
+      "ref": 1,
+      "bbox": [
+        0.3,
+        0.1,
+        1.0,
+        1.0
+      ],
+      "params": {
+        "color": "$ink",
+        "coverage": 0.55,
+        "opacity": 1,
+        "how": "subject is a high-contrast stone cutout with crushed shadows and the lower neck sinking into pure black; the edge stays crisp against the colour burst"
+      },
+      "note": "Subject sits above the paint layers, which keeps the figure legible.",
+      "enabled": false
+    },
+    {
+      "id": "crack_overlay",
+      "kind": "cracks",
+      "z": "over",
+      "region": "around",
+      "ref": 1,
+      "bbox": [
+        0.5,
+        0.2,
+        0.95,
+        0.8
+      ],
+      "params": {
+        "color": "$ink",
+        "count": 5,
+        "length": 0.35,
+        "width": 1.0,
+        "branch": 0.6,
+        "opacity": 0.9
+      },
+      "note": "Makes the skin look like weathered cracked stone.",
+      "enabled": true
+    },
+    {
+      "id": "ink_blots",
+      "kind": "splatter",
+      "z": "over",
+      "region": "right",
+      "ref": 1,
+      "bbox": [
+        0.65,
+        0.7,
+        0.95,
+        0.95
+      ],
+      "params": {
+        "color": "$ink",
+        "coverage": 0.1,
+        "opacity": 0.85,
+        "dot_count": "many",
+        "size": "small"
+      },
+      "note": "Black speckle and blot clusters over the neck and chin that break up flat areas.",
+      "enabled": true
+    },
+    {
+      "id": "scratches_dust",
+      "kind": "scratches",
+      "z": "over",
+      "region": "anywhere",
+      "ref": 1,
+      "bbox": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "params": {
+        "color": "#F2EEE4",
+        "coverage": 0.3,
+        "opacity": 0.5
+      },
+      "note": "Fine light scratches and scuffs over the whole piece for a worn-print finish.",
+      "enabled": true
+    },
+    {
+      "id": "burnt_edges",
+      "kind": "grunge_frame",
+      "z": "over",
+      "region": "edges",
+      "ref": 1,
+      "bbox": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "params": {
+        "color": "$ink",
+        "width": 0.035,
+        "roughness": 0.7,
+        "opacity": 1.0
+      },
+      "note": "Uneven charred black border, heaviest on the left and bottom, that frames the poster.",
+      "enabled": true
+    },
+    {
+      "id": "film_grain",
+      "kind": "grain",
+      "z": "over",
+      "region": "anywhere",
+      "ref": 1,
+      "bbox": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "params": {
+        "color": "#000000",
+        "coverage": 1,
+        "opacity": 0.15
+      },
+      "note": "Grain unifies the layers into one print.",
+      "enabled": true
+    }
+  ],
+  "questions": [
+    "Keep the red spike burst as a fixed shape, or generate it from the new subject's pose?",
+    "Should the subject get stone-style cracks, or a different skin texture that suits the new photo?",
+    "Is the newsprint skyline wanted, or a different urban motif?",
+    "Should red be the only accent colour, with ochre kept faint?"
+  ],
+  "_vision": "claude:sonnet",
+  "palettes": {
+    "red-yellow": {
+      "paper": "#E8E2D2",
+      "ink": "#111111",
+      "accent": "#E0103C",
+      "wash": "#D9C25A"
+    },
+    "cobalt-orange": {
+      "paper": "#E9E4D8",
+      "ink": "#0d0d12",
+      "accent": "#1f45d6",
+      "wash": "#f08a24"
+    },
+    "teal-coral": {
+      "paper": "#ECE7DD",
+      "ink": "#101414",
+      "accent": "#e8543f",
+      "wash": "#2a9d8f"
+    },
+    "magenta-acid": {
+      "paper": "#EDEDE8",
+      "ink": "#0e0e0e",
+      "accent": "#e0207a",
+      "wash": "#c7e83a"
+    },
+    "ultramarine-gold": {
+      "paper": "#EAE5DA",
+      "ink": "#0c0c14",
+      "accent": "#2b3bd1",
+      "wash": "#e0b13a"
+    },
+    "oxblood-sepia": {
+      "paper": "#E6DCCB",
+      "ink": "#160f0c",
+      "accent": "#7a1e1e",
+      "wash": "#b08a52"
+    },
+    "pink-black": {
+      "paper": "#F1E6E6",
+      "ink": "#120c0e",
+      "accent": "#ff3d8b",
+      "wash": "#f7b6cf"
+    }
+  }
+}

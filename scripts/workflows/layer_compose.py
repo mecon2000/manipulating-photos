@@ -432,21 +432,32 @@ def eye_protect(pts, W, H, scale, feather=0.5):
     return (t * t * (3 - 2 * t)).astype(np.float32)          # smoothstep: no visible rim
 
 
-def clean_plate(rgb, mask, s):
-    """Background plate: the subject area (mask dilated ~2%) filled in from its
-    surroundings (cv2 Telea at <=1024px, pasted back only inside the hole), so the
-    subject can be moved / switched off and something sensible sits behind her."""
+def clean_plate(rgb, mask, s, d=None):
+    """Background plate: the subject's hole (mask dilated ~2%) inpainted with LaMa (fal,
+    ~$0.001), so she can be moved / switched off and real background sits behind her.
+    Cached per piece as plate.png (keyed on the mask); cv2 Telea only if LaMa fails."""
     import cv2
     H, W = mask.shape
     hole = cv2.dilate((mask > 0.3).astype(np.uint8), cv2.getStructuringElement(
         cv2.MORPH_ELLIPSE, (max(3, int(0.04 * s)) | 1,) * 2))
-    k = min(1.0, 1024 / max(H, W))
-    sm = cv2.resize((np.clip(rgb, 0, 1) * 255).astype(np.uint8), (max(1, int(W * k)), max(1, int(H * k))),
-                    interpolation=cv2.INTER_AREA)
-    hs = cv2.resize(hole, (sm.shape[1], sm.shape[0]), interpolation=cv2.INTER_NEAREST)
-    fill = cv2.inpaint(sm, hs, max(3, int(0.02 * s * k)), cv2.INPAINT_TELEA)
-    fill = cv2.GaussianBlur(fill, (0, 0), max(1.0, 0.004 * s * k))
-    fill = cv2.resize(fill, (W, H), interpolation=cv2.INTER_CUBIC).astype(np.float32) / 255
+    cache = Path(d) / "plate.png" if d else None
+    mk = Path(d) / "mask.png" if d else None
+    if cache and cache.exists() and (not mk.exists() or cache.stat().st_mtime >= mk.stat().st_mtime):
+        fill = np.asarray(Image.open(cache).convert("RGB").resize((W, H), Image.LANCZOS), np.float32) / 255
+    else:
+        src = Image.fromarray((np.clip(rgb, 0, 1) * 255).astype(np.uint8))
+        try:
+            from bg_from_stylized import lama
+            fill_im = lama(src, Image.fromarray(hole * 255))
+        except Exception as e:
+            print(f"  plate: LaMa failed ({e}) — cv2 fallback")
+            k = min(1.0, 1024 / max(H, W))
+            sm = cv2.resize(np.asarray(src), (max(1, int(W * k)), max(1, int(H * k))), interpolation=cv2.INTER_AREA)
+            hs = cv2.resize(hole, (sm.shape[1], sm.shape[0]), interpolation=cv2.INTER_NEAREST)
+            fill_im = Image.fromarray(cv2.inpaint(sm, hs, max(3, int(0.02 * s * k)), cv2.INPAINT_TELEA)).resize((W, H), Image.LANCZOS)
+        if cache:
+            fill_im.save(cache)
+        fill = np.asarray(fill_im, np.float32) / 255
     a = cv2.GaussianBlur(hole.astype(np.float32), (0, 0), max(1.0, 0.006 * s))[..., None]
     return rgb * (1 - a) + fill * a
 
@@ -651,7 +662,7 @@ def build(d, P, full=False, all_layers=False, only=None, only_seeds=None, previe
     if bgc.get("mode") == "keep":
         out = rgb.copy()
     elif bgc.get("mode") == "plate":      # the photo's own BG with her painted out (forensic recipes)
-        out = clean_plate(rgb, mask, s)
+        out = clean_plate(rgb, mask, s, d)
     if photo_t is not None and bgc.get("mode") != "flat":     # her own BG, defocused + darkened
         from scipy.ndimage import gaussian_filter as _gf
         bl = float(bgc.get("blur", 0.02)) * s
@@ -1365,6 +1376,8 @@ def cmd_to_recipe(a):
                background=P["background"], layers=layers,
                tuned_from=P.get("photo"), tuned_at=time.strftime("%F %T"))
     rp.write_text(json.dumps(new, indent=2))
+    import recipe_git
+    recipe_git.mirror(name, msg=f"recipe {name}: saved from {d.name}")
     print(f"recipe {name}: {len(layers)} layers ({sum(L.get('enabled', True) for L in layers)} on) → {rp}")
     # Other pieces of this recipe: never change what they have — only offer the layers
     # they don't have yet, switched OFF, so he can turn them on when he goes back.

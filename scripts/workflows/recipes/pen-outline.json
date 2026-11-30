@@ -1,0 +1,292 @@
+{
+  "schema": 1,
+  "name": "pen-outline",
+  "refs": [
+    "/home/rong/.openclaw/workspace/shared/refs/pen outline and textures.jpg"
+  ],
+  "summary": "Neon pop-art risograph/screenprint collage: a figure drawn in black ink line and halftone over torn magazine scraps, with magenta and cobalt paint blocks, diagonal hatch screens and white hair streaks",
+  "palette": [
+    "#ff2bd6",
+    "#4f6ff0",
+    "#7a2cff",
+    "#8fd3f0",
+    "#ffffff",
+    "#111111"
+  ],
+  "aspect": "4:5",
+  "base": {
+    "bw": false,
+    "preset": "high-key",
+    "contrast": 1.4,
+    "grain": 0.06,
+    "look": "photo",
+    "duotone": "#4a5fe0,#ffffff",
+    "note": "Subject flattened to a posterized blue-violet duotone with a hard threshold. Highlights blow out to white, especially the hair. A fine diagonal-line and halftone screen sits over the tones, like a risograph print.",
+    "posterize": "$ink,$cobalt,$magenta,$blue,$cyan,$white",
+    "posterize_swap": 0.35,
+    "palette_name": "neon"
+  },
+  "background": {
+    "mode": "flat",
+    "color": "$blue",
+    "note": "Collage of magenta and cobalt flat color fields, with grey newsprint and black shapes mixed in. Nothing is left clean, and the subject merges into the background.",
+    "brightness": 0.95,
+    "blur": 0.03
+  },
+  "layers": [
+    {
+      "id": "newsprint_scraps",
+      "kind": "paper_scraps",
+      "z": "under",
+      "region": "anywhere",
+      "ref": 1,
+      "bbox": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "params": {
+        "color": "#d8d8d8",
+        "coverage": 0.7,
+        "opacity": 0.85,
+        "count": 22,
+        "content": "torn magazine columns, headline fragments such as 'thrilling' and 'today', grey halftoned photo scraps"
+      },
+      "note": "Gives the background found-paper texture and editorial context.",
+      "enabled": true
+    },
+    {
+      "id": "collage_shards",
+      "kind": "shards",
+      "z": "under",
+      "region": "anywhere",
+      "params": {
+        "colors": "$magenta,$cobalt,$white,$ink",
+        "coverage": 1.0,
+        "opacity": 0.97,
+        "hatch": 0.3,
+        "size": 0.3,
+        "paint": 0.5,
+        "shadow": 0.55,
+        "rough": 0.8
+      },
+      "note": "flat magenta/cobalt/white/black collage shards behind her",
+      "enabled": true
+    },
+    {
+      "id": "subject_shadow",
+      "kind": "drop_shadow",
+      "z": "under",
+      "region": "anywhere",
+      "enabled": true,
+      "params": {
+        "color": "#141033",
+        "opacity": 0.75,
+        "angle": 135,
+        "distance": 0.045,
+        "blur": 0.01,
+        "spread": 0.0
+      },
+      "note": "her cast shadow on the collage wall, down-right \u2014 lifts her off the paper"
+    },
+    {
+      "id": "subject_white",
+      "kind": "subject_fill",
+      "z": "over",
+      "region": "anywhere",
+      "enabled": true,
+      "params": {
+        "color": "#ffffff",
+        "opacity": 0.25,
+        "soft": 0.0015
+      },
+      "note": "her silhouette in flat white \u2014 raise to whiten her"
+    },
+    {
+      "id": "hair_white",
+      "kind": "hair_tone",
+      "z": "over",
+      "region": "anywhere",
+      "enabled": true,
+      "params": {
+        "color": "$white",
+        "strands": 0.5,
+        "soft": 0.002,
+        "opacity": 1.0
+      },
+      "note": "her hair turned flat white with faint strands \u2014 the pop-art white hair of the ref"
+    },
+    {
+      "id": "hair_line_screen",
+      "kind": "line_screen",
+      "z": "over",
+      "region": "anywhere",
+      "params": {
+        "color": "$cobalt",
+        "where": "hair",
+        "threshold": 0.75,
+        "angle": 45,
+        "period": 0.0035,
+        "opacity": 0.4
+      },
+      "note": "diagonal engraving screen in the white hair/highlights",
+      "enabled": true
+    },
+    {
+      "id": "pen_drawing",
+      "kind": "pen_outline",
+      "z": "over",
+      "region": "anywhere",
+      "params": {
+        "color": "#16217a",
+        "weight": 1.3,
+        "detail": 0.45,
+        "repeat": 0.5,
+        "wobble": 0.5,
+        "gaps": 0.3,
+        "opacity": 1.0
+      },
+      "note": "blue ballpoint sketch of her outline: thin, minimal, a little imperfect, some lines gone over twice; skips the hair",
+      "enabled": true
+    },
+    {
+      "id": "front_shards",
+      "kind": "shards",
+      "z": "over",
+      "region": "anywhere",
+      "params": {
+        "colors": "$magenta,$white",
+        "coverage": 0.12,
+        "opacity": 0.9,
+        "hatch": 0.4,
+        "size": 0.22,
+        "paint": 0.5,
+        "shadow": 0.7,
+        "avoid_subject": 0.6
+      },
+      "note": "a few hatched shards cutting across her",
+      "enabled": true
+    },
+    {
+      "id": "white_hair_streaks",
+      "kind": "motion_smear",
+      "z": "over",
+      "region": "top",
+      "ref": 1,
+      "bbox": [
+        0.15,
+        0.0,
+        1.0,
+        0.45
+      ],
+      "params": {
+        "color": "#ffffff",
+        "coverage": 0.2,
+        "opacity": 0.5,
+        "direction": "-15",
+        "length": "long",
+        "ribs": "many fine"
+      },
+      "note": "Opaque white dry-brush strokes sweep from the hair across the top right. They are the highlight and the main focal contrast.",
+      "enabled": false
+    },
+    {
+      "id": "micro_captions",
+      "kind": "micro_text",
+      "z": "over",
+      "region": "bottom",
+      "ref": 1,
+      "bbox": [
+        0.55,
+        0.75,
+        0.95,
+        1.0
+      ],
+      "params": {
+        "color": "#222222",
+        "coverage": 0.03,
+        "opacity": 0.7,
+        "content": "small serif newspaper body text and a headline fragment, partly covered"
+      },
+      "note": "Small text reads as printed matter.",
+      "enabled": true
+    },
+    {
+      "id": "print_grain",
+      "kind": "grain",
+      "z": "over",
+      "region": "anywhere",
+      "ref": 1,
+      "bbox": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "params": {
+        "color": "#888888",
+        "coverage": 1,
+        "opacity": 0.2
+      },
+      "note": "Rough ink grain and toner noise make it look photocopied.",
+      "enabled": true
+    }
+  ],
+  "questions": [
+    "Should the subject stay recognizable, or be pushed to the level of abstraction seen here?",
+    "Keep the magenta/cobalt palette or adapt it to the new photo?",
+    "Is the figure's contour drawn from the photo (edge trace) or a separate sketch layer?",
+    "Should real readable words appear in the scraps?"
+  ],
+  "_vision": "claude:sonnet",
+  "palettes": {
+    "neon": {
+      "ink": "#0b0b14",
+      "cobalt": "#2b2fd8",
+      "magenta": "#ff2bd6",
+      "blue": "#4f8ff0",
+      "cyan": "#9fd9ff",
+      "white": "#fbf8ff"
+    },
+    "acid": {
+      "ink": "#0b0b0b",
+      "cobalt": "#1d6b3a",
+      "magenta": "#c6ff2b",
+      "blue": "#ff7a1a",
+      "cyan": "#ffe36b",
+      "white": "#fffdf5"
+    },
+    "sunset": {
+      "ink": "#140a14",
+      "cobalt": "#6a1b9a",
+      "magenta": "#ff5e3a",
+      "blue": "#ff9f1c",
+      "cyan": "#ffd6a0",
+      "white": "#fff8f0"
+    },
+    "pink": {
+      "ink": "#1a0a14",
+      "cobalt": "#d6246e",
+      "magenta": "#ff8fc8",
+      "blue": "#ff5fa2",
+      "cyan": "#ffd1e6",
+      "white": "#fff7fb"
+    }
+  },
+  "riff_kinds": [
+    "paper_scraps",
+    "asset",
+    "print",
+    "micro_text",
+    "shards",
+    "line_screen",
+    "splatter",
+    "ink_smear",
+    "dot_rows",
+    "grain",
+    "scratches",
+    "stain"
+  ],
+  "riff_note": "collage world: paper, cut-outs, print. No pen loops, vines or scribble doodles."
+}

@@ -1,0 +1,191 @@
+{
+  "schema": 1,
+  "name": "blurred-bw",
+  "refs": [
+    "/home/rong/.openclaw/workspace/shared/refs/blurred b&w/HXSLb0JWoAAYYZb.jpeg",
+    "/home/rong/.openclaw/workspace/shared/refs/blurred b&w/HXSLb0SX0AAZGq2.jpeg",
+    "/home/rong/.openclaw/workspace/shared/refs/blurred b&w/HXSLb0UWsAEipJX.jpeg",
+    "/home/rong/.openclaw/workspace/shared/refs/blurred b&w/HXSLb0bWMAAxwRC.jpeg"
+  ],
+  "summary": "High-key black-and-white fashion portrait shot with long-exposure motion blur: a sharp face emerging from streaked, ghosted body and swirling hair on a pale grey-white seamless, with fine film grain and no paint or graphic marks.",
+  "palette": [
+    "#EEEDEA",
+    "#CFCDC9",
+    "#8A8883",
+    "#3A3937",
+    "#121211"
+  ],
+  "aspect": "4:5",
+  "base": {
+    "bw": true,
+    "preset": "tri-x-punch",
+    "contrast": 1.6,
+    "grain": 0.07,
+    "look": "photo",
+    "note": "Soft, airy high-key monochrome. Whites sit around #EEEDEA and are never pure white. Blacks are rich but keep detail. Slightly warm neutral cast (ref3 reads faintly sepia). Mid-tones are gently lifted and the grain is fine and even.",
+    "duotone": "#121211,#EEEDEA",
+    "subject_mid": 0.48
+  },
+  "background": {
+    "mode": "flat",
+    "color": "#ECEBE8",
+    "note": "Keep the pale seamless backdrop. In refs 2 and 4 it carries faint curved arcs or rings, which are soft-focus rotational blur of studio gear. Ref 3 has a dim blurred window or building on the right.",
+    "brightness": 1.0,
+    "blur": 0.03,
+    "lift": 0.55
+  },
+  "layers": [
+    {
+      "id": "studio_arcs",
+      "kind": "studio_arcs",
+      "z": "under",
+      "region": "anywhere",
+      "params": {
+        "count": 2,
+        "color": "#6e6c68",
+        "opacity": 0.85,
+        "size": 0.55,
+        "thickness": 0.03,
+        "softness": 0.008,
+        "sweep": 180
+      },
+      "note": "smeared studio gear: soft shaded arcs/rings in the white backdrop",
+      "enabled": true
+    },
+    {
+      "id": "depth_trail",
+      "kind": "depth_trail",
+      "z": "under",
+      "region": "anywhere",
+      "params": {
+        "end": "0.45,-0.05",
+        "bend": "0.3,0.12",
+        "depth": 0.5,
+        "steps": 40,
+        "defocus": 0.6,
+        "haze": 0.6,
+        "darks": 0.85,
+        "opacity": 1.0,
+        "backdrop": "#ECEBE8"
+      },
+      "note": "dragged exposure receding along a 3D path behind her",
+      "enabled": true
+    },
+    {
+      "id": "hair_drag",
+      "kind": "shutter_drag",
+      "z": "over",
+      "region": "anywhere",
+      "params": {
+        "mode": "rotate",
+        "angle": 16,
+        "strength": 1.0,
+        "face_keep": 0.9,
+        "hair": 1.0,
+        "body": 0.45,
+        "edges": 0.9,
+        "spread": 0.8
+      },
+      "note": "selective drag: hair flies, body mostly holds, face sharp",
+      "enabled": true
+    },
+    {
+      "id": "body_drag",
+      "kind": "shutter_drag",
+      "z": "over",
+      "region": "anywhere",
+      "enabled": true,
+      "params": {
+        "mode": "linear",
+        "direction": 0,
+        "length": 0.16,
+        "strength": 0.9,
+        "face_keep": 0.95,
+        "hair": 0.6,
+        "body": 0.3,
+        "edges": 0.85,
+        "spread": 0.8
+      },
+      "note": "sideways drag on the outer edges and hair; skin mostly holds"
+    },
+    {
+      "id": "soft_glow",
+      "kind": "haze",
+      "z": "over",
+      "region": "around",
+      "ref": 4,
+      "bbox": [
+        0.5,
+        0.2,
+        1.0,
+        0.65
+      ],
+      "params": {
+        "color": "#F5F4F1",
+        "coverage": 0.3,
+        "opacity": 0.15,
+        "spread": "large soft bloom"
+      },
+      "note": "A light veil lifts the highlights around the head and shoulder, giving a dreamy, diffused feel.",
+      "enabled": true
+    },
+    {
+      "id": "film_grain",
+      "kind": "grain",
+      "z": "over",
+      "region": "anywhere",
+      "ref": 1,
+      "bbox": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "params": {
+        "color": "#808080",
+        "coverage": 1,
+        "opacity": 0.25
+      },
+      "note": "Fine, even silver grain over the whole frame. It is visible in the pale areas and makes the blur feel photographic.",
+      "enabled": true
+    },
+    {
+      "id": "edge_vignette",
+      "kind": "vignette",
+      "z": "over",
+      "region": "edges",
+      "ref": 3,
+      "bbox": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "params": {
+        "color": "#1A1918",
+        "coverage": 0.2,
+        "opacity": 0.2,
+        "inner": 0.75
+      },
+      "note": "A very gentle darkening of the corners holds the eye on the centre. It is subtle, and the whites stay light.",
+      "enabled": true
+    }
+  ],
+  "questions": [
+    "Should the face stay sharp, or should the pipeline also allow a fully obscured face as in ref 1?",
+    "Can the pipeline generate rotational or radial blur for the backdrop arcs, or should those be skipped?",
+    "Should the slit-scan streaks (ref 3) be a rare variant, or part of every output?",
+    "Should clothing details such as mesh and metal be synthesised, or only blur and ghost whatever the source photo has?"
+  ],
+  "_vision": "claude:sonnet",
+  "riff_kinds": [
+    "ghost",
+    "haze",
+    "motion_smear",
+    "shutter_drag",
+    "grain",
+    "scratches",
+    "vignette"
+  ],
+  "riff_note": "photographic only: extra motion, ghosting, light and film artefacts. No drawings, stickers, text, paper or objects. Any shutter_drag riff must say WHERE it drags (params hair/body/edges/hands 0-1), never the whole of her."
+}

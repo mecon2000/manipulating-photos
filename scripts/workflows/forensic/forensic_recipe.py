@@ -5,7 +5,7 @@ Full flow + trigger phrase: scripts/workflows/forensic/PIPELINE.md.
 
   forensic_recipe.py create REF --name SLUG [--enhance enh.json] [--summary "..."]
       REF needs `<ref stem> style.json` beside it (Claude writes it per EXTRACT.md).
-      Saves the recipe in git (forensic/recipes/<slug>.{json,style.json,ref.jpg}) and
+      Saves the recipe in git (scripts/workflows/recipes/<slug>.{json,style.json,ref.jpg}) and
       installs it into shared/deconstruct/recipes/ so /compose -> New lists it.
   forensic_recipe.py sync [SLUG ...]          # git copy -> shared (all when none given)
   forensic_recipe.py piece SLUG --photo P [--name PIECE] [--n 2] [--wildness 0.4]
@@ -24,7 +24,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 WF = HERE.parent
 PY = sys.executable
-GIT_RECIPES = HERE / "recipes"
+GIT_RECIPES = WF / "recipes"          # all layer recipes are in git here (recipe_git.py)
 SHARED = Path.home() / ".openclaw/workspace/shared"
 INBOX = SHARED / "send-to-instinct" / "forensic"
 RECIPES = SHARED / "deconstruct" / "recipes"

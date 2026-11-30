@@ -1,0 +1,264 @@
+{
+  "schema": 1,
+  "name": "red-blue-paint",
+  "refs": [
+    "/home/rong/.openclaw/workspace/shared/refs/red blue dramatic paint.jpeg"
+  ],
+  "summary": "Low-key tri-tone screenprint/graphic-novel portrait: cyan-teal posterized skin lit by crimson rim light, crushed to near-black shadows, with gritty distressed ink texture and red paint flecks bleeding around the figure.",
+  "palette": [
+    "#050609",
+    "#0f6f96",
+    "#2aa3c4",
+    "#d3202f",
+    "#1a2a3a"
+  ],
+  "aspect": "3:4",
+  "base": {
+    "bw": false,
+    "preset": "low-key",
+    "contrast": 1.7,
+    "grain": 0.08,
+    "look": "photo",
+    "duotone": "#050609,#2aa3c4",
+    "note": "Posterize to hard 3-4 tone steps, map highlights to cyan-teal and shadows to near-black; crush blacks so hair, lingerie and background merge; red is added as a separate rim/accent channel on the edges facing away from the cyan key."
+  },
+  "background": {
+    "mode": "texture",
+    "color": "#07090d",
+    "note": "Near-black with faint dark-navy smoky mottling and ghosted shapes (a second figure or structure) barely visible at the left; the subject's edges dissolve into it."
+  },
+  "layers": [
+    {
+      "id": "bg_smoke_mottle",
+      "kind": "stain",
+      "z": "under",
+      "region": "around",
+      "ref": 1,
+      "bbox": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "params": {
+        "color": "#1a2a3a",
+        "coverage": 0.35,
+        "opacity": 0.5,
+        "type": "water"
+      },
+      "note": "Dark navy cloudy wash behind the figure that gives depth to the black without adding a visible shape.",
+      "enabled": true
+    },
+    {
+      "id": "bg_ghost_figure",
+      "kind": "ghost",
+      "z": "under",
+      "region": "left",
+      "ref": 1,
+      "bbox": [
+        0.0,
+        0.1,
+        0.3,
+        0.45
+      ],
+      "params": {
+        "color": "#16405a",
+        "opacity": 0.3,
+        "direction": "0",
+        "count": 1,
+        "offset": 0.05
+      },
+      "note": "A faint blue-black echo of a second form at the upper left, which adds mystery and a double-exposure feel.",
+      "enabled": true
+    },
+    {
+      "id": "red_paint_behind",
+      "kind": "splatter",
+      "z": "under",
+      "region": "right",
+      "ref": 1,
+      "bbox": [
+        0.7,
+        0.2,
+        1.0,
+        0.5
+      ],
+      "params": {
+        "color": "#d3202f",
+        "coverage": 0.1,
+        "opacity": 0.7,
+        "dot_count": "many",
+        "size": "small"
+      },
+      "note": "Crimson flecks and scraped specks bleeding out behind the shoulder and hair, and they break the silhouette.",
+      "enabled": true
+    },
+    {
+      "id": "subject_posterized",
+      "kind": "subject_cut",
+      "z": "over",
+      "region": "anywhere",
+      "ref": 1,
+      "bbox": [
+        0.05,
+        0.0,
+        0.9,
+        1.0
+      ],
+      "params": {
+        "how": "No cut or slice. The subject is a hard-threshold posterized cutout whose edges (hair, lingerie, arms) dissolve into the black background with ragged ink-eaten borders."
+      },
+      "note": "A flat-shaded cyan skin plane with black shadow shapes. It keeps the graphic screenprint feel.",
+      "enabled": true
+    },
+    {
+      "id": "red_rim_light",
+      "kind": "light_leak",
+      "z": "over",
+      "region": "edges",
+      "ref": 1,
+      "bbox": [
+        0.03,
+        0.3,
+        0.95,
+        1.0
+      ],
+      "params": {
+        "color": "#d3202f",
+        "opacity": 0.85,
+        "direction": "270",
+        "count": 4
+      },
+      "note": "Hard-edged saturated red rim shapes on the left arm, left torso, right hip, jaw and cleavage shadow. They contrast with the cyan key.",
+      "enabled": true
+    },
+    {
+      "id": "skin_ink_texture",
+      "kind": "skin_overlay",
+      "z": "over",
+      "region": "anywhere",
+      "ref": 1,
+      "bbox": [
+        0.15,
+        0.15,
+        0.9,
+        0.7
+      ],
+      "params": {
+        "color": "#0a3f5a",
+        "opacity": 0.5,
+        "content": "Dry-brush and scratched ink grain, plus cracked flaking specks over the shoulders and chest",
+        "blend": "multiply"
+      },
+      "note": "Breaks up the flat cyan so it looks like worn screenprint ink instead of a clean digital fill.",
+      "enabled": true
+    },
+    {
+      "id": "scratches_cracks",
+      "kind": "scratches",
+      "z": "over",
+      "region": "anywhere",
+      "ref": 1,
+      "bbox": [
+        0.1,
+        0.35,
+        0.95,
+        0.95
+      ],
+      "params": {
+        "color": "#050609",
+        "coverage": 0.15,
+        "opacity": 0.7
+      },
+      "note": "Fine black cracks and scrape lines across the shoulders and torso, in the style of distressed print.",
+      "enabled": true
+    },
+    {
+      "id": "red_splatter_front",
+      "kind": "splatter",
+      "z": "over",
+      "region": "bottom",
+      "ref": 1,
+      "bbox": [
+        0.05,
+        0.6,
+        0.85,
+        1.0
+      ],
+      "params": {
+        "color": "#d3202f",
+        "coverage": 0.12,
+        "opacity": 0.9,
+        "dot_count": "many",
+        "size": "small"
+      },
+      "note": "Scraped red paint flecks and dry-brush strokes over the corset and hips, which add grit and violence.",
+      "enabled": true
+    },
+    {
+      "id": "black_ink_smear",
+      "kind": "ink_smear",
+      "z": "over",
+      "region": "bottom",
+      "ref": 1,
+      "bbox": [
+        0.0,
+        0.55,
+        1.0,
+        1.0
+      ],
+      "params": {
+        "color": "#050609",
+        "opacity": 0.8,
+        "direction": "80"
+      },
+      "note": "Heavy black ink scrapes that eat into the torso and arms and merge the figure with the dark ground.",
+      "enabled": true
+    },
+    {
+      "id": "grain_film",
+      "kind": "grain",
+      "z": "over",
+      "region": "anywhere",
+      "ref": 1,
+      "bbox": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "params": {
+        "opacity": 0.25,
+        "coverage": 1
+      },
+      "note": "Fine grain to unify the digital and print textures.",
+      "enabled": true
+    },
+    {
+      "id": "vignette_dark",
+      "kind": "vignette",
+      "z": "over",
+      "region": "edges",
+      "ref": 1,
+      "bbox": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "params": {
+        "opacity": 0.6,
+        "inner": 0.55
+      },
+      "note": "Pushes the corners toward black so the lit face and chest become the focal point.",
+      "enabled": true
+    }
+  ],
+  "questions": [
+    "Should the cyan skin key and red rim colors stay fixed, or adapt to the new photo's skin tone and lighting direction?",
+    "How much of the subject's lower body should be eaten by black ink versus kept readable?",
+    "Is a ghost second figure in the background required, or should the background be only smoky texture?",
+    "Should red appear only as rim light and splatter, or also tint the lips and other features?"
+  ],
+  "_vision": "claude:sonnet"
+}

@@ -2,7 +2,7 @@
 
 The engine is a CLI (scripts/workflows/layer_compose.py: init/render/set/options/pick);
 this module treats it as the API — subprocess per call, serialized per piece so two
-taps can't race on piece.json. Pieces live on shared/ (Windows-visible on purpose,
+taps can't race on piece.json. Pieces live on shared/ (Windows-visible on purpose; recipes are also mirrored into git by recipe_git.py,
 like recipes/finals); Studio-only runtime state (compose chat transcripts, thumbs)
 stays on ext4 under studio/state/compose/.
 

@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "name": "torn-eyes",
+  "refs": ["~/.openclaw/workspace/shared/refs/torn eyes.jpeg"],
+  "summary": "Tight B&W face print, grainy, warm paper. A ragged strip is torn out over the eyes and shows a second print underneath: one colour + black halftone (or the reverse: colour outside, B&W in the tear). The print underneath can be a sibling frame a few seconds apart, aligned on the eyes.",
+  "palette": ["#15110e", "#ff4b1f", "#e4ddd0"],
+  "aspect": "4:5",
+  "palettes": {
+    "orange": {"ink": "#15110e", "accent": "#ff4b1f", "paper": "#e4ddd0"},
+    "red":    {"ink": "#140c0c", "accent": "#e0102c", "paper": "#e6e0d8"},
+    "cobalt": {"ink": "#0c0e18", "accent": "#2b4bff", "paper": "#e2e2e0"},
+    "pink":   {"ink": "#160c12", "accent": "#ff4fa3", "paper": "#ebe3e3"},
+    "acid":   {"ink": "#10120c", "accent": "#c8f03a", "paper": "#e4e4dc"},
+    "teal":   {"ink": "#0b1312", "accent": "#18b3a5", "paper": "#e1e3df"},
+    "violet": {"ink": "#110c18", "accent": "#8a4bff", "paper": "#e5e1e8"}
+  },
+  "base": {"bw": true, "preset": "tri-x-punch", "contrast": 1.3, "grain": 0.05, "look": "paper",
+           "palette_name": "orange", "edge_dissolve": 0,
+           "note": "Close crop forehead to lips; the top print is a grainy warm-grey B&W."},
+  "background": {"mode": "flat", "color": "$paper"},
+  "riff_kinds": [],
+  "riff_note": "Torn-eyes pieces stay clean: no extra riff layers.",
+  "layers": [
+    {"id": "torn_strip", "kind": "torn_strip", "z": "over", "region": "anywhere", "enabled": true,
+     "params": {"inside": "color", "ink": "$ink", "accent": "$accent", "paper": "$paper",
+                "height": 0.75, "tilt": 0, "offset": 0.0, "left": 3.0, "right": 3.0,
+                "rough": 0.5, "bend": 0.4, "rim": 1.0, "halftone": 0.007, "contrast": 1.35},
+     "note": "the strip torn out over her eyes, a one-colour halftone print underneath"},
+    {"id": "print_grain", "kind": "grain", "z": "over", "region": "anywhere", "enabled": true,
+     "params": {"color": "#ffffff", "coverage": 1, "opacity": 0.35},
+     "note": "analog print grain over everything"}
+  ]
+}

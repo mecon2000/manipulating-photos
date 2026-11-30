@@ -20,7 +20,7 @@ relative to `shared/refs/`.
    flat red smear). Never over the eyes, no torn edges on the subject, sizes are
    fractions of the frame.
 3. `forensic_recipe.py create "<ref>" --name "<descriptive name>" --enhance enh.json --summary "..."`
-   - The recipe goes to git: `forensic/recipes/<slug>.json` + `.style.json` + `.ref.jpg`.
+   - The recipe goes to git: `scripts/workflows/recipes/<slug>.json` + `.style.json` + `.ref.jpg`.
      **Commit and push them.**
    - It is installed into `shared/deconstruct/recipes/` (the ref is used as the
      thumbnail), so it appears in **/compose → New**.

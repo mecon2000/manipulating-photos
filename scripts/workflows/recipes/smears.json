@@ -1,0 +1,364 @@
+{
+  "schema": 1,
+  "name": "smears",
+  "refs": [
+    "/home/rong/.openclaw/workspace/shared/refs/smears/HPMo9PTWAAAPJ8w.jpeg",
+    "/home/rong/.openclaw/workspace/shared/refs/smears/smears.jpeg",
+    "/home/rong/.openclaw/workspace/shared/refs/smears/smears2.jpeg",
+    "/home/rong/.openclaw/workspace/shared/refs/smears/smears3.jpeg",
+    "/home/rong/.openclaw/workspace/shared/refs/smears/smears4.jpeg",
+    "/home/rong/.openclaw/workspace/shared/refs/smears/smears5blue.jpeg",
+    "/home/rong/.openclaw/workspace/shared/refs/smears/smears6.jpeg"
+  ],
+  "summary": "Dark, low-key, heavily grained and defocused figure photography with prismatic light-leak flares, directional motion-smear and slice displacement on the body, fine hairline scratches, and sparse tiny red typographic/braille captions, finished like a scanned film print.",
+  "palette": [
+    "#0a0a12",
+    "#6b6d78",
+    "#c9c9d0",
+    "#d81020",
+    "#2a5fa8",
+    "#b79bd0"
+  ],
+  "aspect": "3:2 landscape (closest: other)",
+  "base": {
+    "bw": true,
+    "preset": "low-key",
+    "contrast": 1.5,
+    "grain": 0.12,
+    "note": "Near-monochrome, crushed blacks, soft glowing highlights, strong vignette to near-black edges. Heavy coarse film/risograph grain across everything. Refs 2 and 5 swap the mono for a duotone (violet/teal; cyan-blue) via gradient map; the rest stay neutral with cool blue-grey cast.",
+    "look": "photo",
+    "duotone": "$ink,$light",
+    "subject_mid": 0.42,
+    "palette_name": "red-violet"
+  },
+  "background": {
+    "mode": "keep",
+    "color": "#0a0a12",
+    "note": "Keep the original background but darken it and blur it heavily. Add a vignette so the edges fall to near-black, with a soft grey haze behind the subject for depth. Do not flatten it.",
+    "blur": 0.02,
+    "brightness": 0.5
+  },
+  "layers": [
+    {
+      "id": "haze_bg_blur",
+      "kind": "haze",
+      "z": "under",
+      "region": "around",
+      "ref": 3,
+      "bbox": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "params": {
+        "type": "water",
+        "color": "#6b6d78",
+        "coverage": 0.7,
+        "opacity": 0.5
+      },
+      "note": "Defocused smoky grey glow behind the figure. It separates the subject from the black and gives the look its atmosphere.",
+      "enabled": true
+    },
+    {
+      "id": "ghost_duplicate_blur",
+      "kind": "ghost",
+      "z": "under",
+      "region": "around",
+      "ref": 4,
+      "bbox": [
+        0.1,
+        0.1,
+        0.9,
+        0.9
+      ],
+      "params": {
+        "how": "offset, heavily blurred, low-opacity duplicate of the subject behind it, creating a double-exposure ghost",
+        "color": "#8a8a9a",
+        "coverage": 0.4,
+        "opacity": 0.45,
+        "count": 2,
+        "offset": 0.05
+      },
+      "note": "Gives the dreamlike, out-of-focus layering seen in refs 4 and 5.",
+      "enabled": true
+    },
+    {
+      "id": "prism_light_leak",
+      "kind": "light_leak",
+      "z": "over",
+      "region": "anywhere",
+      "ref": 5,
+      "bbox": [
+        0.25,
+        0.1,
+        1.0,
+        0.95
+      ],
+      "params": {
+        "type": "water",
+        "color": "$glow",
+        "coverage": 0.25,
+        "opacity": 0.5,
+        "note2": "rainbow spectral streaks in diagonal bands, with a chromatic-aberration fringe (red/green/blue offsets) on edges, screen blend",
+        "count": 2
+      },
+      "note": "Prism or lens-flare rainbow bands across the body and background. They are the signature color accent on the neutral base. Direction and position vary per ref.",
+      "enabled": true
+    },
+    {
+      "id": "motion_slice_smear",
+      "kind": "motion_smear",
+      "z": "over",
+      "region": "around",
+      "ref": 3,
+      "bbox": [
+        0.4,
+        0.15,
+        0.85,
+        0.8
+      ],
+      "params": {
+        "how": "directional motion blur plus fine parallel line or scanline slicing and displacement across the limbs and torso, like a slit-scan or comb of streaks",
+        "color": "#b0b0b8",
+        "coverage": 0.4,
+        "opacity": 0.85,
+        "length": 0.12,
+        "ribs": 0.6
+      },
+      "note": "Streaks the body edges into ribbed, sliced strips. It adds motion and a surreal break to the figure.",
+      "enabled": true
+    },
+    {
+      "id": "skin_texture_overlay",
+      "kind": "skin_overlay",
+      "z": "over",
+      "region": "anywhere",
+      "ref": 6,
+      "bbox": [
+        0.15,
+        0.4,
+        0.5,
+        1.0
+      ],
+      "params": {
+        "content": "dark mottled ink or soot texture with cracked, veiny, tattoo-like branching patterns on the skin",
+        "color": "#20202a",
+        "coverage": 0.3,
+        "opacity": 0.6,
+        "blend": "multiply"
+      },
+      "note": "The skin looks weathered and marbled, like ash or a stone-statue patina.",
+      "enabled": false
+    },
+    {
+      "id": "hairline_scribbles",
+      "kind": "pen_loops",
+      "z": "over",
+      "region": "anywhere",
+      "ref": 5,
+      "bbox": [
+        0.35,
+        0.15,
+        0.8,
+        0.8
+      ],
+      "params": {
+        "weight": "hairline",
+        "count": 8,
+        "color": "#c8c8d0",
+        "opacity": 0.5
+      },
+      "note": "A few thin pale looping pen or wire lines across the figure, adding a graphic gestural tension.",
+      "enabled": true
+    },
+    {
+      "id": "arc_scratches",
+      "kind": "scratches",
+      "z": "over",
+      "region": "anywhere",
+      "ref": 3,
+      "bbox": [
+        0.35,
+        0.1,
+        0.8,
+        0.8
+      ],
+      "params": {
+        "color": "#e0e0e8",
+        "coverage": 0.1,
+        "opacity": 0.6,
+        "note2": "long fine curved arcs, plus small dust specks and short scratches"
+      },
+      "note": "Sweeping thin arcs, lens-scratch style, and film dust. They give a scanned-print feel (most visible in ref 6).",
+      "enabled": true
+    },
+    {
+      "id": "red_micro_captions",
+      "kind": "micro_text",
+      "z": "over",
+      "region": "left",
+      "ref": 5,
+      "bbox": [
+        0.16,
+        0.48,
+        0.3,
+        0.6
+      ],
+      "params": {
+        "content": "tiny red monospace/braille-like technical captions in a small left-aligned block of 4-5 lines, with sparse word spacing",
+        "color": "$accent",
+        "coverage": 0.02,
+        "opacity": 0.85
+      },
+      "note": "A very small saturated red caption block over the dark area. It acts as a graphic anchor and a systematic motif across refs 3, 4, 5 and 7.",
+      "enabled": true
+    },
+    {
+      "id": "braille_dots",
+      "kind": "dot_rows",
+      "z": "over",
+      "region": "left",
+      "ref": 2,
+      "bbox": [
+        0.4,
+        0.42,
+        0.46,
+        0.5
+      ],
+      "params": {
+        "dot": "braille",
+        "rows": 2,
+        "color": "#d0d0d8",
+        "opacity": 0.7
+      },
+      "note": "Tiny braille dot lines beside the paper-scrap headline. They are a subtle texture and code accent.",
+      "enabled": true
+    },
+    {
+      "id": "ransom_paper_scraps",
+      "kind": "paper_scraps",
+      "z": "over",
+      "region": "left",
+      "ref": 2,
+      "bbox": [
+        0.07,
+        0.4,
+        0.45,
+        0.72
+      ],
+      "params": {
+        "count": 6,
+        "content": "cut-out newspaper and magazine letters: bold sans, blackletter and lowercase words, torn edges, halftone newsprint texture, black-on-off-white, with a dark torn tape strip beneath",
+        "color": "#e8e8e8",
+        "coverage": 0.1,
+        "opacity": 1
+      },
+      "note": "Collage headline lying flat over the dark photo, with hard contrast to the soft blur. Used in ref 2 only; optional.",
+      "enabled": false
+    },
+    {
+      "id": "headline_type",
+      "kind": "micro_text",
+      "z": "over",
+      "region": "anywhere",
+      "ref": 1,
+      "bbox": [
+        0.15,
+        0.46,
+        0.85,
+        0.74
+      ],
+      "params": {
+        "content": "large bold red grotesque title with wide-spaced words, plus tiny red poem lines in a grid below. In ref 6 only three small pale lowercase words are spread across the frame",
+        "color": "$accent",
+        "coverage": 0.05,
+        "opacity": 0.95
+      },
+      "note": "Editorial type that gives the piece a poster or album-cover read. It varies per ref.",
+      "enabled": false
+    },
+    {
+      "id": "film_grain_scan",
+      "kind": "grain",
+      "z": "over",
+      "region": "anywhere",
+      "ref": 1,
+      "bbox": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "params": {
+        "color": "#ffffff",
+        "coverage": 1,
+        "opacity": 0.5,
+        "note2": "coarse, clumpy mono grain over everything, strongest in midtones and shadows"
+      },
+      "note": "Unifies all layers into a single analog print. It is the strongest texture in refs 1, 2 and 6.",
+      "enabled": true
+    },
+    {
+      "id": "vignette_border",
+      "kind": "vignette",
+      "z": "over",
+      "region": "edges",
+      "ref": 6,
+      "bbox": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "params": {
+        "type": "water",
+        "color": "#050508",
+        "coverage": 0.5,
+        "opacity": 0.85,
+        "note2": "dark vignette; ref 6 also has a thin black scan border"
+      },
+      "note": "Pushes the eye to the center figure and keeps the mood low-key.",
+      "enabled": true
+    }
+  ],
+  "questions": [
+    "Should the red typography be one small caption block (refs 3-5, 7) or a large headline (ref 1) or a ransom-note collage (ref 2)? What text goes in it?",
+    "Keep it neutral monochrome, or gradient-map to a duotone (violet/teal as in ref 2, cyan-blue as in ref 6)?",
+    "How much motion-slice and ghost-blur is allowed before the subject's face stops being recognizable?",
+    "Should the prism leaks follow a fixed diagonal direction, or be placed randomly per photo?"
+  ],
+  "_vision": "claude:sonnet",
+  "palettes": {
+    "red-violet": {
+      "ink": "#07070d",
+      "light": "#d9dce6",
+      "accent": "#d81020",
+      "glow": "#7a4fd0"
+    },
+    "pink-cyan": {
+      "ink": "#0a070c",
+      "light": "#f0dbe6",
+      "accent": "#ff2d8a",
+      "glow": "#2ab7d6"
+    },
+    "amber-teal": {
+      "ink": "#0b0907",
+      "light": "#ece2d2",
+      "accent": "#ff8a1f",
+      "glow": "#1f9c9a"
+    },
+    "blue-lime": {
+      "ink": "#06080d",
+      "light": "#d6deec",
+      "accent": "#2b5bff",
+      "glow": "#a6e22e"
+    },
+    "magenta-gold": {
+      "ink": "#0c070b",
+      "light": "#ecdfe0",
+      "accent": "#e0207a",
+      "glow": "#e0b13a"
+    }
+  }
+}

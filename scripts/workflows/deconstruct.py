@@ -300,6 +300,9 @@ def deconstruct(refs: list[Path], name: str, model: str, force: bool) -> Path:
     out_json.write_text(json.dumps(recipe, indent=2, ensure_ascii=False))
     sheet = RECIPES / f"{name}__breakdown.jpg"
     breakdown_sheet(refs, recipe, sheet)
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import recipe_git
+    recipe_git.mirror(name, msg=f"recipe {name}: deconstructed")
     print(f"Recipe: {out_json}  ({len(recipe['layers'])} layers, {recipe['_vision']})")
     print(f"Final: {sheet}")
     return out_json

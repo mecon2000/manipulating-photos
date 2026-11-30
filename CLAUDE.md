@@ -10,7 +10,7 @@ Photo transformation pipeline for portrait/boudoir photography. Fourteen active 
 
 ## Forensic recipe (reference → style.json → layer recipe)
 
-Trigger phrase **"forensic recipe"** (skill `~/.claude/skills/forensic-recipe`). Claude writes `<ref> style.json` per `scripts/workflows/forensic/EXTRACT.md` (no Gemini), Instinct generates sample images via `shared/send-to-instinct/forensic/<slug>/`, then `forensic_recipe.py finish` deconstructs them into `shared/deconstruct/recipes/<slug>.json` with the style palette + enhancement layers. Full flow: `scripts/workflows/forensic/PIPELINE.md`.
+Trigger phrase **"forensic recipe <ref>"** (skill `~/.claude/skills/forensic-recipe`). Claude writes `<ref> style.json` per `scripts/workflows/forensic/EXTRACT.md` (no Gemini) and picks enhancement layers; `forensic_recipe.py create` saves the recipe in git (`scripts/workflows/forensic/recipes/`) and installs it into `shared/deconstruct/recipes/` so it shows in /compose → New. Each piece (recipe × photo) asks Instinct to restyle the photo via its own folder `shared/send-to-instinct/forensic/<piece>/` (parallel-safe), then splits the picked result into layers (BG plate + subject + enhancements + riffs). Full flow: `scripts/workflows/forensic/PIPELINE.md`.
 
 ## Bootstrap (fresh machine)
 

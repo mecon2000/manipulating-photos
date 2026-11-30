@@ -1,65 +1,59 @@
-# Forensic recipe pipeline
+# Forensic recipes
 
-**Trigger:** Ronnie says **"forensic recipe"** and gives a reference image
-(e.g. `forensic recipe: red blue dramatic paint.jpeg`, path relative to `shared/refs/`).
-Output: a layer recipe in `shared/deconstruct/recipes/<slug>.json` that can be applied
-to any photo through Studio `/compose`, or with `forensic_recipe.py try`.
+Two moments:
 
-Script: `scripts/workflows/forensic/forensic_recipe.py` (subcommands below).
+## A. Make a recipe: **"forensic recipe <ref>"**
+One reference produces one recipe (e.g. "pastel colored mosaics"). The ref path is
+relative to `shared/refs/`.
 
-## Steps
+1. **style.json (Claude, no Gemini).** Follow `EXTRACT.md` and save
+   `<ref stem> style.json` next to the ref. Each ref gets its own measured palette.
+2. **Choose 1-3 enhancement layers.** They should push the style past the ref, always
+   in `$palette` colours, and go in a JSON list (layer_compose schema):
+   | Style trait | Enhancement |
+   |---|---|
+   | dramatic / high-contrast / dark | `ink_smear` (`$accent2`, low opacity) behind her, `splatter` `$accent`, `rim_light` `$accent` |
+   | grunge / screen-print | `scratches`, `grain`, `dry_brush` in `$ink` |
+   | soft / light polarity | `wash` or `haze` in `$key`, no splatter |
+   | graphic / poster | `line_screen`, `torn_strip`, `grunge_frame` |
+   Rules: respect the style's own `never_do` (e.g. "red only as an accent" means no big
+   flat red smear). Never over the eyes, no torn edges on the subject, sizes are
+   fractions of the frame.
+3. `forensic_recipe.py create "<ref>" --name "<descriptive name>" --enhance enh.json --summary "..."`
+   - The recipe goes to git: `forensic/recipes/<slug>.json` + `.style.json` + `.ref.jpg`.
+     **Commit and push them.**
+   - It is installed into `shared/deconstruct/recipes/` (the ref is used as the
+     thumbnail), so it appears in **/compose → New**.
+   - Palette roles available to layers: `$ink $bg $smoke $ghost $skin $mid $key $accent $accent2`.
 
-1. **style.json (Claude, no Gemini).** Follow `EXTRACT.md`. Save it as
-   `<ref stem> style.json` next to the ref. Show Ronnie the palette table plus the 40-word
-   seed, then carry on without waiting.
+## B. Make a piece: recipe × photo
+From /compose → New (pick the recipe + photo), or from the conversation ("red blue
+dramatic paint on Nastia, 3 pieces"). Each piece:
 
-2. **Ask Instinct for a sample image.**
-   `forensic_recipe.py request "<ref>" [--name slug] [--n 2] [--subject "..."]`
-   This stages `shared/send-to-instinct/forensic/<slug>/` with `ref.*`, `style.json`,
-   `REQUEST.md` (prompt, negative prompt, aspect, delivery contract) and `request.json`.
-   Instinct watches that folder, generates the images, and writes `result_N.jpg` + `DONE`
-   (or `NOTES.md` if it got stuck). Instinct's standing instructions are in
-   `shared/send-to-instinct/forensic/README.md`.
-   - Default subject: a woman in the ref's pose, non-explicit. Override `--subject`
-     for non-portrait refs.
-   - Check with `forensic_recipe.py status <slug>`. While waiting, use a Monitor until-loop
-     on the `DONE` file. Don't poll it by hand.
+1. **Request to Instinct.** `forensic_recipe.py piece <slug> --photo P [--name N] [--n 2]`
+   stages `shared/send-to-instinct/forensic/<piece>/`: `photo.jpg`, `ref.jpg`,
+   `style.json` and `REQUEST.md` ("restyle this photo, keep the person, pose and
+   framing"). **Every piece has its own folder**, so several pieces go to Instinct at
+   once. Instinct writes `result_N.jpg` + `DONE`; its standing instructions are in
+   `send-to-instinct/forensic/README.md`.
+2. **Wait.** `piece` blocks until DONE (default timeout 2h). From the conversation, run
+   it with `--stage-only` for each piece, then wait for all the DONE files with one
+   Monitor until-loop.
+3. **Review.** Claude scores the results against `must_preserve` / `never_do` and
+   identity, then picks one. From the conversation, read them yourself and pass
+   `build <piece> --pick result_N.jpg`. If none passes, edit `REQUEST.md` and re-stage
+   (max 2 rounds).
+4. **Layers.** `forensic_recipe.py build <piece>` runs `layer_compose init` on the
+   picked image. Layers: background plate (the restyled image's own BG with her filled
+   in) → enhancement layers (under) → subject cut → enhancement layers (over) →
+   random riff layers (`--wildness`, default 0.4). Add extra separations (sky, text)
+   only when the image has them.
+5. **Show it.** The piece is in /compose (`/compose/p/<piece>`), with every layer
+   toggleable, movable and re-seedable. Send `final.jpg` to the user.
 
-3. **Review the samples (Claude).** Read every `result_*`. Score each one against
-   `must_preserve` / `never_do`. If none passes, rewrite the prompt in `REQUEST.md`
-   (delete the `DONE` file) and send it again, at most twice. Then pick the 1-2 best.
-
-4. **Split into layers + build the recipe.**
-   `forensic_recipe.py finish <slug> --pick result_1.jpg [--enhance enh.json]`
-   - Runs `deconstruct.py` on the picked samples **together with the original ref**, so
-     the layer stack is based on what they share: subject_cut, backdrop/background,
-     texture layers, accents. Add text or sky layers only when they're actually there.
-     Don't split further than the image calls for.
-   - Installs the style.json palette as the recipe's first named palette `style`
-     (roles: ink, bg, smoke, ghost, skin, mid, key, accent, accent2), so every `$accent`,
-     `$key`, ... in the layers uses the measured colours. It also embeds the whole
-     style.json as `recipe.style` and records the sources under `recipe.forensic`.
-   - **Enhancement layers** (`--enhance`, a JSON list, tagged `enhance: true`): 1-3
-     layers that *push* the style further than the ref does, always in palette colours.
-     Choose them from the style.json:
-     | Style trait | Enhancement |
-     |---|---|
-     | dramatic / high-contrast / dark polarity | `ink_smear` or `scrape_streaks` in `$accent` behind her, `splatter` `$accent` |
-     | grunge / screen-print texture | `scratches`, `grain`, `dry_brush` in `$ink` |
-     | rim light in the palette | `rim_light` `$accent` on the side away from the key |
-     | soft / light polarity | `wash` or `haze` in `$key`, no splatter |
-     | graphic / poster | `line_screen`, `torn_strip`, `grunge_frame` |
-     Rules: never over the eyes, never a torn edge on the subject cut (`edge_dissolve 0`),
-     sizes are fractions of the frame, never fixed pixels.
-   - The usual random layers are *not* stored in the recipe. They're `riff.py` layers that
-     each piece adds at apply time through `--wildness`.
-
-5. **Try it.** `forensic_recipe.py try <slug> --photo PHOTO [--wildness 0.4]` creates
-   a compose piece in `shared/deconstruct/pieces/`. Show Ronnie `final.jpg` plus the
-   breakdown sheet. After that, iterate in Studio `/compose` (choice cards, pins,
-   Fav ★) and apply the recipe to more photos from there.
+/compose → New does steps 1-4 by itself (the background job waits for Instinct; Claude
+reviews via `claude -p`).
 
 ## Costs
-style.json: free (Claude subscription). Instinct: whatever Instinct uses. Deconstruct:
-`claude -p` on the subscription (free, ~35s). Compose: free locally, plus a one-time
-Flux call for any generated assets (~$0.003 each).
+style.json and review: Claude subscription. Instinct: whatever Instinct uses. Layers:
+local, plus BiRefNet (~$0.001) and any Flux brush assets (~$0.003, cached).

@@ -26,6 +26,7 @@ ROOT = SHARED / "deconstruct"
 PIECES = ROOT / "pieces"
 RECIPES = ROOT / "recipes"
 LC = REPO / "scripts" / "workflows" / "layer_compose.py"
+FORENSIC = REPO / "scripts" / "workflows" / "forensic" / "forensic_recipe.py"
 COMPOSE_STATE = STATE / "compose"
 THUMBS = COMPOSE_STATE / "thumbs"
 
@@ -243,7 +244,8 @@ def list_recipes() -> list[dict]:
         out.append({"name": f.stem, "summary": r.get("summary", ""),
                     "layers": len(r.get("layers", [])),
                     "palette": r.get("palette", []),
-                    "breakdown": (RECIPES / f"{f.stem}__breakdown.jpg").exists()})
+                    "breakdown": (RECIPES / f"{f.stem}__breakdown.jpg").exists(),
+                    "forensic": bool(r.get("forensic"))})
     return out
 
 
@@ -361,9 +363,21 @@ def start_init(photo: str, recipe: str, wildness: float, crop=None,
     key = f"compose:{name}"
     activity.start(key, f"compose init {name}")
 
+    forensic = bool(json.loads((RECIPES / f"{recipe}.json").read_text()).get("forensic"))
+    if forensic:        # Instinct restyles the photo first (own request folder per piece)
+        job["state"] = "waiting for instinct"
+
     def _bg():
         try:
-            run_cli(name, args, timeout=1800)
+            if forensic:
+                with _lock(name):
+                    r = subprocess.run([str(VENV_PYTHON), str(FORENSIC), "piece", recipe, "--photo", photo,
+                                        "--name", name, "--wildness", args[args.index("--wildness") + 1]],
+                                       capture_output=True, text=True, env=_env(), timeout=4 * 3600)
+                if r.returncode != 0:
+                    raise RuntimeError((r.stderr or r.stdout)[-800:])
+            else:
+                run_cli(name, args, timeout=1800)
             job["state"] = "done"
             activity.finish(key, True, f"compose {name}")
         except Exception as e:

@@ -1,0 +1,57 @@
+{
+  "medium": {
+    "classification": "mixed",
+    "rendering_technique": "digital illustration over a photographic base, posterized to 3 values; dry-brush and spatter texture, distressed screen-print grunge; sharp in the focal area, breaking into ragged strokes toward the edges",
+    "era_or_movement": "contemporary graphic-novel / gig-poster noir, in the line of Sin City-style chiaroscuro and grunge screen-print poster art"
+  },
+  "palette": {
+    "polarity": "dark",
+    "temperature": "cool",
+    "colors": [
+      { "role": "ground", "hex": "#010205", "dominance_pct": 55 },
+      { "role": "surface", "hex": "#101829", "dominance_pct": 10 },
+      { "role": "primary_ink", "hex": "#085B87", "dominance_pct": 20 },
+      { "role": "secondary_ink", "hex": "#2398BF", "dominance_pct": 9 },
+      { "role": "accent", "hex": "#A3162E", "dominance_pct": 3 },
+      { "role": "accent", "hex": "#CF3048", "dominance_pct": 2 }
+    ],
+    "saturation_ceiling": "vivid",
+    "banned_hues": ["green", "yellow", "orange", "purple/violet", "warm skin tones", "pure white", "mid grey neutrals"]
+  },
+  "lighting_and_atmosphere": {
+    "key_light_direction": "cyan-blue key from the front and above, hard directional; it turns the skin entirely blue with no natural skin tone",
+    "shadows": "very dense pure black, about 60% of the frame; hard edges at 2-3 posterized steps; shadows break into black dry-brush and spatter instead of a smooth falloff",
+    "highlights_and_glow": "a hard crimson rim/kicker on silhouette edges (shoulder, arm, hip, hair strands, jaw) on the side opposite the key; the brightest values are pale cyan on the forehead, chest and shoulders; no bloom, no lens glow",
+    "texture_and_grain": "heavy grunge: dry-brush scrapes, ink spatter, scratched and cracked overlay across skin and background, coarse screen-print noise; no smooth digital gradients"
+  },
+  "composition_and_camera": {
+    "aspect_ratio": "3:4 portrait",
+    "layout_grammar": "centered vertical figure, the head near the top edge and the body cropped at the thighs; slightly asymmetric, with rim accents weighted to the left",
+    "focal_hierarchy": "upturned face (closed eyes, parted lips) -> lit collarbone/chest -> red rim on the left shoulder and arm -> red spatter on the bodice -> ragged dissolving edges",
+    "depth_and_lens": "flat graphic depth with no bokeh; normal 50mm feel, camera slightly below the subject looking up; the background is abstract smoke/grunge masses, not a real place",
+    "negative_space_ratio": "generous: black surrounds the figure, the edges dissolve into darkness and splatter, no hard frame border"
+  },
+  "materials_and_geometry": {
+    "surfaces": "matte ink and poster paint on rough paper; skin reads as flat posterized planes, not glossy",
+    "shapes_and_edges": "hard cut-paper edges between value steps; silhouettes break into torn, scratchy brush edges; hair as sharp flowing black strands with red rim strands mixed in",
+    "icon_and_line_style": "no outlines; form is made only by value shapes; recurring motifs are red spatter dots, vertical scratch marks, and black drips/streaks at the edges"
+  },
+  "typography": null,
+  "reproduction_guardrails": {
+    "must_preserve": [
+      "Only three colors: near-black ground, cyan/teal blue key, crimson red rim; skin is fully blue",
+      "Black shadows cover more than half the frame with hard posterized value steps",
+      "Crimson appears only as rim light on edges and as spatter, under 6% of the frame",
+      "Grunge dry-brush, spatter and scratch texture over both figure and background",
+      "The figure's edges dissolve into ragged paint strokes and darkness, no clean cutout"
+    ],
+    "never_do": [
+      "Natural or warm skin tones, or any green/yellow/orange/purple",
+      "Smooth gradients, soft airbrush skin, or photographic bokeh",
+      "Red as fill light on the face or as a large flat area; it must stay an edge accent",
+      "A bright or white background, or a visible real-world setting",
+      "Clean vector outlines or a glossy 3D render finish"
+    ]
+  },
+  "style_prompt_seed": "Noir graphic-novel poster, posterized three-value painting: near-black ground, skin lit entirely in hard cyan-blue, thin crimson rim light on silhouette edges, dense black shadows, grunge dry-brush, ink spatter and scratches, edges dissolving into ragged strokes, matte screen-print texture, no gradients."
+}

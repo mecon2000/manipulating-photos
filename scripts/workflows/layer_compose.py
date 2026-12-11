@@ -433,8 +433,8 @@ def eye_protect(pts, W, H, scale, feather=0.5):
 
 
 def clean_plate(rgb, mask, s, d=None):
-    """Background plate: the subject's hole (mask dilated ~2%) inpainted with LaMa (fal,
-    ~$0.001), so she can be moved / switched off and real background sits behind her.
+    """Background plate: the subject's hole (mask dilated ~2%) inpainted on fal (Bria eraser via
+    bg_from_stylized.lama), so she can be moved / switched off and real background sits behind her.
     Cached per piece as plate.png (keyed on the mask); cv2 Telea only if LaMa fails."""
     import cv2
     H, W = mask.shape
@@ -450,7 +450,7 @@ def clean_plate(rgb, mask, s, d=None):
             from bg_from_stylized import lama
             fill_im = lama(src, Image.fromarray(hole * 255))
         except Exception as e:
-            print(f"  plate: LaMa failed ({e}) — cv2 fallback")
+            print(f"  plate: inpaint failed ({e}) — cv2 fallback")
             k = min(1.0, 1024 / max(H, W))
             sm = cv2.resize(np.asarray(src), (max(1, int(W * k)), max(1, int(H * k))), interpolation=cv2.INTER_AREA)
             hs = cv2.resize(hole, (sm.shape[1], sm.shape[0]), interpolation=cv2.INTER_NEAREST)

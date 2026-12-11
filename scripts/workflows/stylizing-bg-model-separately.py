@@ -573,11 +573,13 @@ def run_fal_lama(image_pil, mask_pil, output_dir, dilation_px=25, margin_px=96):
     headers = {"Authorization": f"Key {_get_fal_key()}", "Content-Type": "application/json"}
     payload = {
         "image_url": f"data:image/jpeg;base64,{to_b64(image_crop_send)}",
-        "mask_image_url": f"data:image/jpeg;base64,{to_b64(mask_crop_send)}",
+        "mask_url": f"data:image/png;base64,{to_b64(mask_crop_send, 'PNG')}",
+        "mask_type": "manual",
     }
 
     try:
-        response = requests.post("https://fal.run/fal-ai/lama", headers=headers, json=payload, timeout=180)
+        response = requests.post("https://fal.run/fal-ai/bria/eraser", headers=headers  # fal-ai/lama retired (410) 2026-12
+                                , json=payload, timeout=180)
     except requests.RequestException as e:
         log(output_dir, f"LaMa request failed: {e}", "ERROR")
         return None

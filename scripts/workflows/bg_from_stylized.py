@@ -38,15 +38,18 @@ def _b64(im, fmt="JPEG"):
 
 
 def lama(image, mask):
-    """LaMa on fal, at <=1024 long edge (its sweet spot), result scaled back."""
+    """Inpaint `mask` (white = fill) out of `image`. Name kept for callers: fal retired
+    fal-ai/lama (410 Gone, 2026-12); Bria eraser replaces it and fills far better (continues
+    the surrounding texture instead of smearing). <=1024 long edge, result scaled back."""
     W, H = image.size
     sc = min(1.0, 1024 / max(W, H))
     w, h = (int(W * sc) // 8) * 8, (int(H * sc) // 8) * 8
-    r = requests.post("https://fal.run/fal-ai/lama",
+    r = requests.post("https://fal.run/fal-ai/bria/eraser",
                       headers={"Authorization": f"Key {masking._get_fal_key()}",
                                "Content-Type": "application/json"},
                       json={"image_url": "data:image/jpeg;base64," + _b64(image.resize((w, h), Image.LANCZOS)),
-                            "mask_image_url": "data:image/png;base64," + _b64(mask.resize((w, h), Image.NEAREST), "PNG")},
+                            "mask_url": "data:image/png;base64," + _b64(mask.convert("L").resize((w, h), Image.NEAREST), "PNG"),
+                            "mask_type": "manual"},
                       timeout=180)
     r.raise_for_status()
     out = Image.open(BytesIO(requests.get(r.json()["image"]["url"], timeout=60).content)).convert("RGB")

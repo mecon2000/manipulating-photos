@@ -145,8 +145,10 @@ write the reason into `NOTES.md` and still create `DONE`.
   in the result, and nothing in `never_do` may appear. `ref.jpg` is the style reference
   image (use it as a style/image reference if your generator supports one). Take nothing
   from its content.
-- **Size:** the same aspect ratio as `photo.jpg`, as large as the generator allows (at
-  least 1536px on the long edge).
+- **Size (required):** exactly the aspect ratio of `photo.jpg`, at least **{min_long}px on
+  the long edge** (`request.json` → `deliver`). Generate at the model's largest native size;
+  if that is still smaller, upscale with a real AI upscaler (Real-ESRGAN class), not a plain
+  resize. Save as high-quality JPG (quality 95).
 - The result gets split into layers (subject, background, accents), so keep the subject
   readable against the background. No text, no frame, no watermark.
 
@@ -175,9 +177,15 @@ def stage(slug, photo, piece, n):
                     [h if re.search(r"tone|neutral|white|black", h) else f"{h} tones"
                      for h in style.get("palette", {}).get("banned_hues", [])] +
                     ["text", "watermark", "signature", "frame border"])
-    (d / "REQUEST.md").write_text(REQUEST_MD.format(piece=piece, n=n, prompt=prompt, negative=neg))
+    pw, ph = Image.open(d / "photo.jpg").size
+    min_long = max(2048, max(pw, ph))          # never smaller than the photo we sent, at least 2K
+    deliver = {"aspect_w_h": [pw, ph], "min_long_edge_px": min_long, "format": "jpg", "jpg_quality": 95,
+               "upscale_if_needed": "AI upscaler (Real-ESRGAN class), never a plain resize"}
+    (d / "REQUEST.md").write_text(REQUEST_MD.format(piece=piece, n=n, prompt=prompt, negative=neg,
+                                                    min_long=min_long))
     (d / "request.json").write_text(json.dumps({"piece": piece, "recipe": slug, "photo": str(photo),
-                                                "n": n, "staged": time.strftime("%F %T")}, indent=2))
+                                                "n": n, "deliver": deliver,
+                                                "staged": time.strftime("%F %T")}, indent=2))
     return d
 
 

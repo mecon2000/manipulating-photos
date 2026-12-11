@@ -120,6 +120,13 @@ async function loadRecipes() {
     b.innerHTML = (r.breakdown ? `<img loading="lazy" src="${API}/recipes/${encodeURIComponent(r.name)}/breakdown?w=360">` : '<img alt="">')
       + `<span></span>`;
     b.querySelector("span").textContent = `${r.name} · ${r.layers} layers`;
+    if (r.forensic) {           // restyled by Instinct + real face back, not a procedural rebuild
+      const t = document.createElement("i");
+      t.className = "recipe-tag";
+      t.textContent = "forensic";
+      t.title = "Forensic recipe: Instinct restyles the photo, her real face is put back, then split into layers";
+      b.append(t);
+    }
     b.onclick = () => {
       sel.recipe = r.name;
       box.querySelectorAll(".recipe-opt").forEach((x) => x.classList.toggle("sel", x === b));

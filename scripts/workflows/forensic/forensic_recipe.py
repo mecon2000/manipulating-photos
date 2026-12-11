@@ -200,6 +200,46 @@ def cmd_piece(a):
     build(piece, None, a.wildness, a.model)
 
 
+# ---------- Tensor Art fallback ----------
+RESTYLE_HEAD = ("Repaint this exact photo in the style below. Keep the same person (face, identity, hair), "
+                "pose, body, framing and composition; change only the look. ")
+
+
+def tensor_restyle(d, n=2, strength=0.55, seed=None):
+    """Instinct's generator refused (moderation) or was skipped: restyle photo.jpg ourselves with
+    Tensor Art's uncensored Z-Image checkpoint (anime_stylize.py's engine — no input filter,
+    ~$0.02/image). Writes result_t1.. next to Instinct's would-be results."""
+    sys.path.insert(0, str(WF))
+    import anime_stylize as AS
+    from concurrent.futures import ThreadPoolExecutor
+    from PIL import Image
+    style = json.loads((d / "style.json").read_text())
+    g = style.get("reproduction_guardrails", {})
+    prompt = (RESTYLE_HEAD + g.get("style_prompt_seed", "") + " Must show: "
+              + "; ".join(g.get("must_preserve", [])) + ".")
+    neg = ", ".join(g.get("never_do", []) + style.get("palette", {}).get("banned_hues", []) +
+                    ["different person", "changed pose", "distorted face", "extra fingers",
+                     "text", "watermark", "frame border"])
+    src = Image.open(d / "photo.jpg").convert("RGB")
+    logd = d / "_tensor"
+    logd.mkdir(exist_ok=True)
+    base = seed if seed is not None else int(time.time()) % 100000
+
+    def one(i):
+        try:
+            im = AS.anime_stylize(src, prompt, neg, strength, 5, 30, str(logd), AS.MODEL_DEFAULT, base + 7919 * i)
+        except Exception as e:                 # one failed render must not sink the others
+            print(f"  tensor render {i + 1} failed: {str(e)[:200]}", flush=True)
+            return False
+        if im is not None:
+            im.save(d / f"result_t{i + 1}.jpg", quality=95)
+        return im is not None
+    with ThreadPoolExecutor(n) as ex:
+        ok = sum(ex.map(one, range(n)))
+    print(f"tensor fallback: {ok}/{n} results (strength {strength})", flush=True)
+    return ok
+
+
 # ---------- build ----------
 PICK_PROMPT = """You are judging {n} restyles of one photo against a style spec.
 Spec (must_preserve / never_do): {guard}
@@ -228,17 +268,21 @@ def review(d, style, model):
         return rs[0], f"review failed ({e}); took result 1"
 
 
-def build(piece, pick, wildness, model="sonnet"):
+def build(piece, pick, wildness, model="sonnet", strength=0.55):
     d = INBOX / piece
     req = json.loads((d / "request.json").read_text())
     R = load_recipe(req["recipe"])
+    if not pick and not results(d):          # Instinct blocked / returned nothing -> our own restyle
+        print("no Instinct results" + (" (NOTES: " + (d / "NOTES.md").read_text().strip()[:200] + ")"
+                                       if (d / "NOTES.md").exists() else "") + " — Tensor Art fallback", flush=True)
+        tensor_restyle(d, req.get("n", 2), strength)
     if pick:
         chosen, why = d / pick, "picked by hand"
     else:
         chosen, why = review(d, R["style"], model)
     if chosen is None:
         notes = (d / "NOTES.md").read_text() if (d / "NOTES.md").exists() else "no results"
-        sys.exit(f"Instinct returned nothing for {piece}: {notes}")
+        sys.exit(f"no restyle for {piece} (Instinct and Tensor Art both failed): {notes}")
     print(f"picked {chosen.name}: {why}", flush=True)
     subprocess.run([PY, str(WF / "layer_compose.py"), "init", "--photo", str(chosen),
                     "--recipe", req["recipe"], "--name", piece, "--wildness", str(wildness)], check=True)
@@ -247,7 +291,10 @@ def build(piece, pick, wildness, model="sonnet"):
 
 
 def cmd_build(a):
-    build(a.piece, a.pick, a.wildness, a.model)
+    if a.engine == "tensor":
+        tensor_restyle(INBOX / a.piece, json.loads((INBOX / a.piece / "request.json").read_text()).get("n", 2),
+                       a.strength)
+    build(a.piece, a.pick, a.wildness, a.model, a.strength)
 
 
 def cmd_status(a):
@@ -272,6 +319,9 @@ def main():
     p.add_argument("--timeout", type=int, default=7200); p.add_argument("--model", default="sonnet")
     b = sub.add_parser("build"); b.add_argument("piece"); b.add_argument("--pick")
     b.add_argument("--wildness", type=float, default=0.4); b.add_argument("--model", default="sonnet")
+    b.add_argument("--engine", choices=["auto", "tensor"], default="auto",
+                   help="tensor = (re)generate with Tensor Art now, even if Instinct delivered")
+    b.add_argument("--strength", type=float, default=0.55, help="Tensor Art denoise (pose-fidelity dial)")
     s = sub.add_parser("status"); s.add_argument("piece")
     a = ap.parse_args()
     if a.cmd == "sync":

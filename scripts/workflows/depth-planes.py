@@ -121,7 +121,7 @@ def subject_alpha(img):
     with mp.tasks.vision.ImageSegmenter.create_from_options(opts) as seg:
         res = seg.segment(mp.Image(image_format=mp.ImageFormat.SRGB,
                                    data=np.ascontiguousarray(img).astype(np.uint8)))
-    cat = res.category_mask.numpy_view()
+        cat = res.category_mask.numpy_view().copy()   # copy before the segmenter closes (buffer is freed)
     a = (cat > 0).astype(np.float32)
     a = cv2.morphologyEx(a, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
     return cv2.GaussianBlur(a, (9, 9), 0)

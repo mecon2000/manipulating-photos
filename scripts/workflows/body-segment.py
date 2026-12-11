@@ -235,9 +235,10 @@ def segment_body(img_array):
     )
     segmenter = mp.tasks.vision.ImageSegmenter.create_from_options(opts)
     result = segmenter.segment(mp_img)
+    # copy BEFORE close(): numpy_view() points into MediaPipe's buffer, which close() frees and
+    # later calls reuse — the 2nd+ call in a process used to build masks from garbage (0% hair)
+    cat_mask = result.category_mask.numpy_view().squeeze().copy()
     segmenter.close()
-
-    cat_mask = result.category_mask.numpy_view().squeeze()
 
     # Log category distribution
     h, w = img_array.shape[:2]

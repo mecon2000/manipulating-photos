@@ -23,6 +23,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 WF = HERE.parent
+sys.path.insert(0, str(WF))     # face_restore, deconstruct, anime_stylize live there
 PY = sys.executable
 GIT_RECIPES = WF / "recipes"          # all layer recipes are in git here (recipe_git.py)
 SHARED = Path.home() / ".openclaw/workspace/shared"
@@ -276,7 +277,7 @@ def review(d, style, model):
         return rs[0], f"review failed ({e}); took result 1"
 
 
-def build(piece, pick, wildness, model="sonnet", strength=0.55):
+def build(piece, pick, wildness, model="sonnet", strength=0.55, no_face=False):
     d = INBOX / piece
     req = json.loads((d / "request.json").read_text())
     R = load_recipe(req["recipe"])
@@ -292,17 +293,27 @@ def build(piece, pick, wildness, model="sonnet", strength=0.55):
         notes = (d / "NOTES.md").read_text() if (d / "NOTES.md").exists() else "no results"
         sys.exit(f"no restyle for {piece} (Instinct and Tensor Art both failed): {notes}")
     print(f"picked {chosen.name}: {why}", flush=True)
+    face = None
+    if not no_face:          # generators "beautify" her into someone else: put her real face back
+        import face_restore as FR
+        face = FR.restore(d / "photo.jpg", chosen, d / f"face_restore_{chosen.stem}", review=True, model=model)
+        if face["accepted"]:
+            chosen = Path(face["restored"])
+            print(f"face restored ({face.get('review', {}).get('note', '')})", flush=True)
+        else:
+            print(f"face restore rejected — keeping the generated face: {face['fail']}", flush=True)
     subprocess.run([PY, str(WF / "layer_compose.py"), "init", "--photo", str(chosen),
                     "--recipe", req["recipe"], "--name", piece, "--wildness", str(wildness)], check=True)
     (PIECES / piece / "forensic.json").write_text(json.dumps(
-        {**req, "picked": str(chosen), "why": why, "results": [str(p) for p in results(d)]}, indent=2))
+        {**req, "picked": str(chosen), "why": why, "face_restore": face,
+         "results": [str(p) for p in results(d)]}, indent=2))
 
 
 def cmd_build(a):
     if a.engine == "tensor":
         tensor_restyle(INBOX / a.piece, json.loads((INBOX / a.piece / "request.json").read_text()).get("n", 2),
                        a.strength)
-    build(a.piece, a.pick, a.wildness, a.model, a.strength)
+    build(a.piece, a.pick, a.wildness, a.model, a.strength, a.no_face)
 
 
 def cmd_status(a):
@@ -330,6 +341,7 @@ def main():
     b.add_argument("--engine", choices=["auto", "tensor"], default="auto",
                    help="tensor = (re)generate with Tensor Art now, even if Instinct delivered")
     b.add_argument("--strength", type=float, default=0.55, help="Tensor Art denoise (pose-fidelity dial)")
+    b.add_argument("--no-face", action="store_true", help="skip putting her real face back (face_restore.py)")
     s = sub.add_parser("status"); s.add_argument("piece")
     a = ap.parse_args()
     if a.cmd == "sync":

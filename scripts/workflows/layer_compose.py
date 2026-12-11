@@ -306,7 +306,7 @@ def _person_mask(im):
             output_category_mask=True)) as seg:
         cm = seg.segment(mp.Image(image_format=mp.ImageFormat.SRGB,
                                   data=np.ascontiguousarray(np.asarray(small)))).category_mask
-        cm = cm.numpy_view().squeeze()
+        cm = cm.numpy_view().squeeze().copy()   # copy before the segmenter closes (buffer is freed)
     person = ((cm > 0) * 255).astype(np.uint8)
     person = cv2.morphologyEx(person, cv2.MORPH_OPEN, np.ones((9, 9), np.uint8))
     person = cv2.resize(person, (W, H), interpolation=cv2.INTER_LINEAR)
@@ -330,7 +330,7 @@ def hair_mask(d, im, size):
                 output_category_mask=True)) as seg:
             cm = seg.segment(mp.Image(image_format=mp.ImageFormat.SRGB,
                                       data=np.ascontiguousarray(np.asarray(small)))).category_mask
-            cm = cm.numpy_view().squeeze()
+            cm = cm.numpy_view().squeeze().copy()   # copy before the segmenter closes (buffer is freed)
         Image.fromarray(((cm == 1) * 255).astype(np.uint8)).save(hp)
     return np.asarray(Image.open(hp).convert("L").resize(size), np.float32) / 255
 

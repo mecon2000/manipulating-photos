@@ -43,6 +43,14 @@ dramatic paint on Nastia, 3 pieces"). Each piece:
    identity, then picks one. From the conversation, read them yourself and pass
    `build <piece> --pick result_N.jpg`. If none passes, edit `REQUEST.md` and re-stage
    (max 2 rounds).
+3b. **Real face back** (`face_restore.py`, automatic, free). Generators "beautify" her into
+   someone else, so her real face is warped (468-point mesh) onto the generated head. Base
+   tones are matched to the painting, while her own fine detail and the painting's grain are
+   kept. Colour is replaced from the painting (none of her skin tone survives), and the result
+   is blended through a Laplacian pyramid. Hard checks: head angle (yaw/pitch), contrast ratio,
+   colour bleed, hair over the face, seam. Then a strict Claude review must say "accept".
+   **Any failure keeps the generated face.** Report: `face_restore_<result>/report.json` +
+   `sheet.jpg` (and `rejected.jpg` when it failed). `build --no-face` skips it.
 4. **Layers.** `forensic_recipe.py build <piece>` runs `layer_compose init` on the
    picked image. Layers: background plate (the restyled image's own BG with her filled
    in) → enhancement layers (under) → subject cut → enhancement layers (over) →

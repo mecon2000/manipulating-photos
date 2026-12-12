@@ -61,6 +61,11 @@ dramatic paint on Nastia, 3 pieces"). Each piece:
    In /compose the **background** row can be switched off (plain paper in the palette's `$bg`) and has
    blur / visibility / brightness sliders. `model_shadow` (her drop shadow) is in every forensic
    recipe. Picking another palette repaints the whole picture (`palette_shift` in layer_compose.py).
+   **Her vs. the background** (`bg_contrast.py`): every forensic recipe carries 13 one-axis contrast
+   layers, off unless `create --contrast bg_cool,her_warm` turns them on: bg_cutout (simple), bg_mess,
+   bg_smear (moving), bg_mosaic (low-res), bg_mono, bg_cool, bg_dim, bg_faded, bg_dots (pattern),
+   bg_grain, bg_counterlight, her_warm, her_lines. Pick 1-2 that oppose what SHE is in that style
+   (halftone her -> big dots behind; orange her -> cold background), not more.
 5. **Show it.** The piece is in /compose (`/compose/p/<piece>`), with every layer
    toggleable, movable and re-seedable. Send `final.jpg` to the user.
 

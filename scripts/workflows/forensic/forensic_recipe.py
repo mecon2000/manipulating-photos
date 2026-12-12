@@ -80,6 +80,16 @@ SHADOW = {"id": "model_shadow", "kind": "drop_shadow", "z": "under", "region": "
           "note": "her shadow on the background, so she pops", "enabled": True, "enhance": True, "riff": False}
 
 
+def contrast_layers(on=""):
+    """Every her-vs-background layer (bg_contrast.py), only the ids in `on` switched on."""
+    from bg_contrast import CONTRAST_SET
+    on = {x.strip() for x in (on or "").split(",") if x.strip()}
+    bad = on - {L["id"] for L in CONTRAST_SET}
+    if bad:
+        raise SystemExit(f"unknown contrast layer {bad}; have: {', '.join(L['id'] for L in CONTRAST_SET)}")
+    return [dict(L, params=dict(L["params"]), enabled=L["id"] in on) for L in CONTRAST_SET]
+
+
 # ---------- create / sync ----------
 def cmd_create(a):
     ref = Path(a.ref).expanduser().resolve()      # a batch folder of one style: pass its lead image
@@ -92,6 +102,7 @@ def cmd_create(a):
     for L in layers:
         L.setdefault("enabled", True); L["enhance"] = True; L.setdefault("riff", False)
         L.setdefault("z", "over"); L.setdefault("region", "anywhere"); L.setdefault("params", {})
+    layers = contrast_layers(a.contrast) + layers
     if not any(L["kind"] == "drop_shadow" for L in layers):
         layers.append(dict(SHADOW, params=dict(SHADOW["params"])))
     med = style.get("medium", {})
@@ -365,7 +376,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     c = sub.add_parser("create"); c.add_argument("ref"); c.add_argument("--name", required=True)
-    c.add_argument("--enhance"); c.add_argument("--summary")
+    c.add_argument("--enhance"); c.add_argument("--contrast", default="", help="her-vs-background layers to switch on, e.g. bg_cool,her_warm"); c.add_argument("--summary")
     c.add_argument("--ref-image", help="send this image instead of REF (cleaned / SFW crop of it)")
     sy = sub.add_parser("sync"); sy.add_argument("slugs", nargs="*")
     p = sub.add_parser("piece"); p.add_argument("slug"); p.add_argument("--photo", required=True)

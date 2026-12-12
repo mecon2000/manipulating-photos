@@ -57,6 +57,7 @@ class Ctx:
     hair: np.ndarray | None = None    # MediaPipe hair mask HxW 0-1 (only built when a layer needs it)
     mesh: np.ndarray | None = None    # 468-pt face mesh (N,2) canvas px (pen sketches)
     hands: np.ndarray | None = None   # MediaPipe hands mask HxW 0-1 (selective drags)
+    pic: np.ndarray | None = None     # the picture composited below this layer (bg_contrast kinds)
     piece_dir: str | None = None      # the piece folder (layers that leave a helper file there)
 
     @property
@@ -2563,5 +2564,8 @@ GENERATORS = {
     "vignette": gen_vignette,
     "embers": gen_embers,
 }
+import bg_contrast  # noqa: E402  (needs the helpers above)
+GENERATORS.update(bg_contrast.KINDS)
+
 # handled by the compositor itself (they change the subject / the whole print):
 # subject_cut, grain, scratches

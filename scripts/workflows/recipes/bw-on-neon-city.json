@@ -44,6 +44,208 @@
   },
   "layers": [
     {
+      "id": "bg_cutout",
+      "kind": "bg_cutout",
+      "z": "under",
+      "region": "anywhere",
+      "params": {
+        "colors": 5,
+        "simplify": 0.008
+      },
+      "note": "detail vs simple: the background in a few flat colour shapes",
+      "enabled": false,
+      "enhance": true,
+      "riff": false
+    },
+    {
+      "id": "bg_mess",
+      "kind": "bg_mess",
+      "z": "under",
+      "region": "anywhere",
+      "params": {
+        "amount": 0.5,
+        "scale": 0.06,
+        "slabs": 0.5,
+        "angle": 12
+      },
+      "note": "tidy vs messy: the background stirred and pulled apart",
+      "enabled": false,
+      "enhance": true,
+      "riff": false
+    },
+    {
+      "id": "bg_smear",
+      "kind": "bg_smear",
+      "z": "under",
+      "region": "anywhere",
+      "params": {
+        "length": 0.18,
+        "angle": 0,
+        "radial": 0
+      },
+      "note": "still vs moving: the background dragged",
+      "enabled": true,
+      "enhance": true,
+      "riff": false
+    },
+    {
+      "id": "bg_mosaic",
+      "kind": "bg_mosaic",
+      "z": "under",
+      "region": "anywhere",
+      "params": {
+        "size": 0.045
+      },
+      "note": "sharp vs low-res: the background in big tiles",
+      "enabled": false,
+      "enhance": true,
+      "riff": false
+    },
+    {
+      "id": "bg_mono",
+      "kind": "bg_tone",
+      "z": "under",
+      "region": "anywhere",
+      "params": {
+        "saturation": 0.0,
+        "brightness": 1.0,
+        "contrast": 1.0,
+        "temperature": 0.0
+      },
+      "note": "colour vs no colour: the background loses its colour",
+      "enabled": false,
+      "enhance": true,
+      "riff": false
+    },
+    {
+      "id": "bg_cool",
+      "kind": "bg_tone",
+      "z": "under",
+      "region": "anywhere",
+      "params": {
+        "temperature": -0.8,
+        "brightness": 1.0,
+        "contrast": 1.0,
+        "saturation": 1.0
+      },
+      "note": "temperature: cold background (pairs with her_warm)",
+      "enabled": false,
+      "enhance": true,
+      "riff": false
+    },
+    {
+      "id": "bg_dim",
+      "kind": "bg_tone",
+      "z": "under",
+      "region": "anywhere",
+      "params": {
+        "brightness": 0.5,
+        "contrast": 1.0,
+        "saturation": 0.9,
+        "temperature": 0.0
+      },
+      "note": "brightness: darker background",
+      "enabled": false,
+      "enhance": true,
+      "riff": false
+    },
+    {
+      "id": "bg_faded",
+      "kind": "bg_tone",
+      "z": "under",
+      "region": "anywhere",
+      "params": {
+        "contrast": 0.35,
+        "brightness": 1.1,
+        "saturation": 0.7,
+        "temperature": 0.0
+      },
+      "note": "contrast: washed-out, flat background",
+      "enabled": false,
+      "enhance": true,
+      "riff": false
+    },
+    {
+      "id": "bg_dots",
+      "kind": "bg_pattern",
+      "z": "under",
+      "region": "anywhere",
+      "params": {
+        "shape": "dots",
+        "period": 0.014,
+        "angle": 20,
+        "color": "$ink",
+        "opacity": 0.6
+      },
+      "note": "pattern vs pattern: printed dots behind her (pairs with her_lines)",
+      "enabled": false,
+      "enhance": true,
+      "riff": false
+    },
+    {
+      "id": "bg_grain",
+      "kind": "bg_grain",
+      "z": "under",
+      "region": "anywhere",
+      "params": {
+        "amount": 1.0,
+        "size": 0.0016,
+        "opacity": 0.35
+      },
+      "note": "grain: rough background, clean her",
+      "enabled": false,
+      "enhance": true,
+      "riff": false
+    },
+    {
+      "id": "bg_counterlight",
+      "kind": "bg_counterlight",
+      "z": "under",
+      "region": "anywhere",
+      "params": {
+        "width": 0.09,
+        "opacity": 0.7
+      },
+      "note": "light behind her dark edges, dark behind her light ones",
+      "enabled": false,
+      "enhance": true,
+      "riff": false
+    },
+    {
+      "id": "her_warm",
+      "kind": "her_tone",
+      "z": "over",
+      "region": "anywhere",
+      "params": {
+        "temperature": 0.25,
+        "brightness": 1.04,
+        "contrast": 1.05,
+        "saturation": 1.1
+      },
+      "note": "temperature: warm her",
+      "enabled": false,
+      "enhance": true,
+      "riff": false
+    },
+    {
+      "id": "her_lines",
+      "kind": "her_pattern",
+      "z": "over",
+      "region": "anywhere",
+      "params": {
+        "shape": "lines",
+        "period": 0.009,
+        "angle": -35,
+        "color": "$ink",
+        "opacity": 0.5,
+        "reach": 0.6
+      },
+      "note": "pattern vs pattern: engraved lines in her shadows, face left clean",
+      "enabled": false,
+      "enhance": true,
+      "riff": false
+    },
+    {
       "id": "enh_pink_smear",
       "kind": "ink_smear",
       "z": "under",

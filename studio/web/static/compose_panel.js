@@ -118,8 +118,25 @@ const SLIDERS = {
            ["length", "length", 0.05, 0.8, 0.01, 0.35], ["branch", "branching", 0, 1, 0.02, 0.5]],
   paper_scraps: [["opacity", "visibility", 0, 1, 0.02, 0.9], ["count", "amount", 1, 40, 1, 8],
                  ["shadow", "shadows", 0, 1, 0.02, 0.4]],
+  finish: [["grain", "grain amount", 0, 0.6, 0.01, 0.06]],
   background: [["blur", "blur", 0, 0.08, 0.001, 0], ["opacity", "visibility", 0, 1, 0.02, 1],
                ["brightness", "brightness", 0.2, 1.6, 0.02, 1]],
+  // her vs. the background (bg_contrast.py)
+  bg_tone: [["opacity", "visibility", 0, 1, 0.02, 1], ["brightness", "brightness", 0.2, 1.8, 0.02, 1], ["contrast", "contrast", 0, 2, 0.02, 1],
+            ["saturation", "colour", 0, 2, 0.02, 1], ["temperature", "cold ← → warm", -1, 1, 0.02, 0]],
+  her_tone: [["opacity", "visibility", 0, 1, 0.02, 1], ["brightness", "brightness", 0.2, 1.8, 0.02, 1], ["contrast", "contrast", 0, 2, 0.02, 1],
+            ["saturation", "colour", 0, 2, 0.02, 1], ["temperature", "cold ← → warm", -1, 1, 0.02, 0]],
+  bg_grain: [["opacity", "visibility", 0, 1, 0.02, 0.8], ["amount", "amount", 0, 2, 0.05, 1], ["size", "grain size", 0.0005, 0.006, 0.0001, 0.0016]],
+  bg_pattern: [["opacity", "visibility", 0, 1, 0.02, 0.6], ["period", "pattern size", 0.005, 0.06, 0.001, 0.014], ["angle", "angle", -90, 90, 1, 20]],
+  her_pattern: [["opacity", "visibility", 0, 1, 0.02, 0.5], ["period", "pattern size", 0.004, 0.04, 0.001, 0.009], ["angle", "angle", -90, 90, 1, -35],
+                ["reach", "how far into the light", 0.1, 1.2, 0.02, 0.6]],
+  bg_mess: [["opacity", "visibility", 0, 1, 0.02, 1], ["amount", "mess", 0, 1.5, 0.02, 0.5], ["scale", "swirl size", 0.01, 0.25, 0.005, 0.06],
+            ["slabs", "torn into slabs", 0, 1, 0.02, 0.5], ["angle", "slab angle", -90, 90, 1, 12]],
+  bg_smear: [["opacity", "visibility", 0, 1, 0.02, 1], ["length", "length", 0.01, 0.8, 0.01, 0.18], ["angle", "direction", -90, 90, 1, 0],
+             ["radial", "burst from her head", 0, 1, 1, 0]],
+  bg_cutout: [["opacity", "visibility", 0, 1, 0.02, 1], ["colors", "colours", 2, 12, 1, 5], ["simplify", "simpler shapes", 0.002, 0.06, 0.001, 0.02]],
+  bg_mosaic: [["opacity", "visibility", 0, 1, 0.02, 1], ["size", "tile size", 0.01, 0.2, 0.005, 0.045]],
+  bg_counterlight: [["opacity", "visibility", 0, 1, 0.02, 0.7], ["width", "width", 0.02, 0.3, 0.005, 0.09]],
   asset: [["opacity", "visibility", 0, 1, 0.02, 0.9], ["coverage", "size", 0.01, 0.08, 0.002, 0.06],
           ["shadow", "shadow", 0, 1, 0.02, 0.6]],
 };
@@ -130,7 +147,7 @@ const openSliders = new Set();   // survives panel re-renders
 function sliderBox(L, ctx) {
   const box = el("div", "layer-sliders");
   const P = L.params || (L.params = {});
-  for (const [k, label, lo, hi, step, def] of slidersFor(L.kind)) {
+  for (const [k, label, lo, hi, step, def] of slidersFor(L.kind || L.id)) {
     const row = el("label", "slider-row");
     const val = el("span", "slider-val");
     const r = el("input");
@@ -142,7 +159,7 @@ function sliderBox(L, ctx) {
     val.textContent = r.value;
     r.oninput = () => {
       val.textContent = r.value;
-      if ((k === "opacity" || L.id === "background") && ctx.onPreview) ctx.onPreview(L, k, Number(r.value));   // instant
+      if ((k === "opacity" || L.id === "background" || L.id === "finish") && ctx.onPreview) ctx.onPreview(L, k, Number(r.value));   // instant
       else if (ctx.onPeek) ctx.onPeek(L, k, r.value);       // low-res redraw of this layer
     };
     // while a finger is on the slider the page must not rebuild the panel (a rebuild
@@ -172,16 +189,16 @@ function fixedRow(L, ctx) {
     const cb = el("input");
     cb.type = "checkbox";
     cb.checked = !!L.enabled;
-    cb.title = isBg ? "show / hide the background (off = plain paper)" : "show / hide grain & scratches";
+    cb.title = isBg ? "show / hide the background (off = plain paper)" : "film grain over the whole picture";
     cb.onchange = () => ctx.onToggle(L, cb.checked);
     row.appendChild(cb);
   }
-  const n = el("span", "layer-name", isBase ? "paper" : isBg ? "background" : "grain & scratches");
-  n.title = isBase ? "blank paper, under everything" : isBg ? "the picture's own background, with her painted out" : `finish (${L.blend || "normal"})`;
+  const n = el("span", "layer-name", isBase ? "paper" : isBg ? "background" : "film grain");
+  n.title = isBase ? "blank paper, under everything" : isBg ? "the picture's own background, with her painted out" : "fine film grain over the whole picture, like a print — subtle by default, ⚙ for the amount";
   row.appendChild(n);
-  if (!isBg) return row;
+  if (isBase) return row;
   const tune = el("button", "seedbtn" + (openSliders.has(L.id) ? " active" : ""), "⚙");
-  tune.title = "blur, visibility, brightness";
+  tune.title = isBg ? "blur, visibility, brightness" : "how much grain";
   tune.onclick = () => {
     openSliders.has(L.id) ? openSliders.delete(L.id) : openSliders.add(L.id);
     ctx.onRefresh();

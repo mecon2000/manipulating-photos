@@ -109,13 +109,15 @@
       <div class="collapsible-body hidden" id="hist-body"></div>
     </div>
 
-    <div class="chat-col">
-      <div class="chat-hint">Pin a note to point at a spot; chat for anything else.</div>
+    <div class="collapsible docked" id="chat-sec">
+    <button class="collapsible-toggle" id="chat-toggle" title="Pin a note to point at a spot; chat for anything else">Chat ▸</button>
+    <div class="chat-col hidden" id="chat-body">
       <div id="chat-messages" class="chat-messages"></div>
       <form id="chat-form" class="chat-input-row">
         <input id="chat-input" type="text" placeholder="Talk to Studio about this piece…" autocomplete="off">
         <button type="submit" class="btn btn-accent">Send</button>
       </form>
+    </div>
     </div>
   </section>
 </main>

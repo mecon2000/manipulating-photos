@@ -88,6 +88,9 @@ def apply_set(P, key, val):
     if head == "finish" and k == "enabled":       # the grain & scratches pass
         P["base"]["finish"] = val
         return
+    if head == "finish" and k == "grain":         # its amount (wins over the recipe's)
+        P["base"]["finish_grain"] = val
+        return
     if head in ("base", "background"):
         P[head][k] = val
         return
@@ -728,12 +731,17 @@ def build(d, P, full=False, all_layers=False, only=None, only_seeds=None, previe
     cdir = LAYER_CACHE / d.name
     glob_key = json.dumps({k: v for k, v in P.items() if k not in ("layers", "decisions", "themes", "wildness", "background")},
                           sort_keys=True, default=str) + \
-        "".join(str(Path(f).stat().st_mtime_ns) for f in (wl.__file__, __file__, d / "source.jpg")) + \
+        "".join(str(Path(f).stat().st_mtime_ns) for f in (wl.__file__, wl.bg_contrast.__file__, __file__, d / "source.jpg")) + \
         str((W, H, bool(face), (d / "mask.png").stat().st_mtime_ns if (d / "mask.png").exists() else 0))
 
     def layer_key(L):
         import hashlib
-        return hashlib.sha1((glob_key + json.dumps(L, sort_keys=True, default=str)).encode()).hexdigest()[:16]
+        below = ""
+        if L.get("kind") in wl.bg_contrast.SEES_PICTURE:     # made from what is under it
+            below = json.dumps([bgc, [x for x in P["layers"] if x.get("enabled", True) and not x.get("removed")]],
+                               sort_keys=True, default=str) if L.get("z") == "over" else \
+                json.dumps([bgc, seen], sort_keys=True, default=str)
+        return hashlib.sha1((glob_key + below + json.dumps(L, sort_keys=True, default=str)).encode()).hexdigest()[:16]
 
     # deconstruct drafts sometimes write words where generators want numbers
     # ("long", "wide, uneven", "large, 4-8% of width") — map them to a number.
@@ -798,6 +806,8 @@ def build(d, P, full=False, all_layers=False, only=None, only_seeds=None, previe
         except (TypeError, ValueError):
             sd = 1
         ctx = wl.Ctx(rng=np.random.default_rng(sd), **ctx_args)
+        if L["kind"] in wl.bg_contrast.SEES_PICTURE:
+            ctx.pic = out
         lay = g(L, ctx)
         if use_cache and lay is not None:
             try:
@@ -819,8 +829,12 @@ def build(d, P, full=False, all_layers=False, only=None, only_seeds=None, previe
         if only_seeds:     # several variants of one layer in one pass (ctx built once)
             gen_set = [{**gen_set[0], "seed": sd, "enabled": True} for sd in only_seeds]
 
+    seen = []                      # enabled layers composited so far (what the next one sees)
+
     def emit(L, lay):
         nonlocal out
+        if L.get("enabled", True) and not L.get("removed"):
+            seen.append({k: v for k, v in L.items() if k not in ("note", "variants")})
         key = getattr(lay, "_key", None)
         geom = getattr(lay, "geom", None)
         raw_a = getattr(lay, "_raw_alpha", None)
@@ -898,7 +912,7 @@ def build(d, P, full=False, all_layers=False, only=None, only_seeds=None, previe
     for L in [x for x in gen_set if x["z"] == "under"]:
         lay = run(L)
         if lay is not None:
-            if L["kind"] not in ("backdrop", "spike_burst", "drop_shadow", "wash"):     # a full background must not fade at the margins
+            if L["kind"] not in ("backdrop", "spike_burst", "drop_shadow", "wash") and L["kind"] not in wl.bg_contrast.KINDS:     # a full background must not fade at the margins
                 lay.alpha = lay.alpha * (1 - quiet + quiet * focus)
             emit(L, lay)
 
@@ -916,14 +930,16 @@ def build(d, P, full=False, all_layers=False, only=None, only_seeds=None, previe
         out = composite(out, subj)
         stack.append({"id": "subject", "z": "subject", "enabled": True, "layer": subj})
 
+    if only and any(x["kind"] in wl.bg_contrast.SEES_PICTURE for x in gen_set):
+        out = composite(out, subj)      # a single-layer preview skips the stack; her_* layers still need her
     ctx_args["focus"] = focus
     for L in [x for x in gen_set if x["z"] == "over"]:
         lay = run(L)
         if lay is not None:
-            fade = 1.0 if L["kind"] in ("dot_rows", "micro_text", "print", "torn_strip") else \
+            fade = 1.0 if L["kind"] in ("dot_rows", "micro_text", "print", "torn_strip", "her_tone", "her_pattern") else \
                 (1 - quiet * 0.5 + quiet * 0.5 * focus)
             # a pen drawing of her eyes doesn't cover them — it's exempt from the guard
-            lay.alpha = lay.alpha * (1 if L["kind"] in ("pen_outline", "subject_fill", "torn_strip") else (1 - protect)) * fade
+            lay.alpha = lay.alpha * (1 if L["kind"] in ("pen_outline", "subject_fill", "torn_strip", "her_tone") else (1 - protect)) * fade
             emit(L, lay)
     if only:
         return None, stack
@@ -934,6 +950,8 @@ def build(d, P, full=False, all_layers=False, only=None, only_seeds=None, previe
     g_amt = float(base.get("grain", 0.06))
     if gl is not None:
         g_amt = max(g_amt, float(gl["params"].get("opacity", 0.25)) * 0.3)
+    if base.get("finish_grain") not in (None, ""):      # the slider in /compose
+        g_amt = float(base["finish_grain"])
     if g_amt > 0:
         grain = rng0.standard_normal((H, W)).astype(np.float32) * g_amt * 0.5
         out = out + grain[..., None] * (0.4 + 0.6 * (1 - out.mean(2, keepdims=True)))
@@ -951,7 +969,7 @@ def build(d, P, full=False, all_layers=False, only=None, only_seeds=None, previe
     delta = (out - before_finish).mean(2)
     fin = np.repeat(np.clip(0.5 + delta, 0, 1)[..., None], 3, 2).astype(np.float32)
     fin_on = base.get("finish", True) not in (False, "false", 0, "0")
-    stack.append({"id": "finish", "z": "finish", "enabled": fin_on,
+    stack.append({"id": "finish", "z": "finish", "enabled": fin_on, "params": {"grain": round(g_amt, 3)},
                   "layer": wl.Layer(fin, np.ones((H, W), np.float32), blend="overlay")})
     return np.clip(out if fin_on else before_finish, 0, 1), stack
 

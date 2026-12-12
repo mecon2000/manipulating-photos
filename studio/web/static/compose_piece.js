@@ -587,6 +587,7 @@ const panelCtx = () => ({
       redrawSoon();
       return;
     }
+    if (key === "grain") { if (base) { L._opScale = value / base; redrawSoon(); } return; }
     if (key === "brightness") { L._bright = base ? value / base : 1; redrawSoon(); return; }
     if (key !== "opacity") return;
     const b = (L._baked && L._baked.opacity) || 1;
@@ -826,6 +827,7 @@ async function sendPin() {
     closePin();
     await load();
     pinContext = { pin: c.id };
+    if ($("chat-body").classList.contains("hidden")) $("chat-toggle").click();   // the answer shows in the chat
     $("chat-input").value = c.note;
     $("chat-form").requestSubmit();
   } catch (e) {
@@ -833,6 +835,17 @@ async function sendPin() {
   } finally {
     $("pin-send").disabled = false;
   }
+}
+
+// Chat is closed unless it was left open on this device.
+function wireChat() {
+  wireCollapsible("chat-toggle", "chat-body", () => "Chat");
+  const toggle = $("chat-toggle").onclick;
+  $("chat-toggle").onclick = () => {
+    toggle();
+    try { localStorage.setItem("compose.chatOpen", $("chat-body").classList.contains("hidden") ? "" : "1"); } catch (e) { /* no storage */ }
+  };
+  try { if (localStorage.getItem("compose.chatOpen")) toggle(); } catch (e) { /* no storage */ }
 }
 
 // ---- boot ----
@@ -984,6 +997,7 @@ function boot() {
   syncCleanBtn();
   wireCollapsible("pins-toggle", "pins-body", () => `Notes (${state ? openPins(state).length : 0})`);
   wireCollapsible("hist-toggle", "hist-body", () => "History");
+  wireChat();
 
   initChat({
     messagesEl: $("chat-messages"), inputEl: $("chat-input"), formEl: $("chat-form"),

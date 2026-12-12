@@ -135,7 +135,7 @@
 .compose-side #questions { order: 0; }
 .compose-side #layers-sec { order: 1; }
 .compose-side .collapsible:not(.docked) { order: 2; }
-.compose-side .chat-col { order: 3; }
+.compose-side #chat-sec:not(.docked) { order: 3; }
 .compose-side .docked { order: 4; border-top: 1px solid var(--border); }
 .compose-side .docked .collapsible-toggle { padding: 8px 14px; font-size: 13px; color: var(--fg-dim); }
 .compose-side #layers-sec .collapsible-body { max-height: none; }
@@ -144,7 +144,8 @@
   .compose-side #layers-sec:not(.docked) { flex: 1 1 auto; min-height: 140px; display: flex; flex-direction: column; }
   .compose-side #layers-sec:not(.docked) .collapsible-body { flex: 1; min-height: 0; overflow-y: auto; }
   .compose-side .collapsible:not(.docked):not(#layers-sec) .collapsible-body { max-height: 28vh; }
-  .compose-side .chat-col { flex: 0 0 30vh; min-height: 200px; }
+  .compose-side #chat-sec:not(.docked) { flex: 0 0 34vh; min-height: 220px; display: flex; flex-direction: column; }
+  .compose-side .chat-col { flex: 1; min-height: 0; }
 }
 
 .layers-head { display: flex; align-items: center; gap: 8px; padding-right: 10px; }
@@ -268,3 +269,4 @@
 .piece-card .pc-del { position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; border-radius: 50%;
   border: none; background: rgba(0,0,0,.6); color: #fff; font-size: 15px; cursor: pointer; opacity: .75; }
 .piece-card .pc-del:hover { opacity: 1; background: #b3261e; }
+.compose-side .chat-col.hidden { display: none; }

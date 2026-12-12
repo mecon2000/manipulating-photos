@@ -17,7 +17,7 @@ relative to `shared/refs/`.
    | soft / light polarity | `wash` or `haze` in `$key`, no splatter |
    | graphic / poster | `line_screen`, `torn_strip`, `grunge_frame` |
    Rules: respect the style's own `never_do` (e.g. "red only as an accent" means no big
-   flat red smear). Never over the eyes, no torn edges on the subject, sizes are
+   flat red smear). No `scribbles` as an enhancement: it doodles random faces. Never over the eyes, no torn edges on the subject, sizes are
    fractions of the frame.
 3. `forensic_recipe.py create "<ref>" --name "<descriptive name>" --enhance enh.json --summary "..."`
    - The recipe goes to git: `scripts/workflows/recipes/<slug>.json` + `.style.json` + `.ref.jpg`.
@@ -43,6 +43,8 @@ dramatic paint on Nastia, 3 pieces"). Each piece:
    identity, then picks one. From the conversation, read them yourself and pass
    `build <piece> --pick result_N.jpg`. If none passes, edit `REQUEST.md` and re-stage
    (max 2 rounds).
+3a. **Size check** (automatic). Instinct often returns ~1.5K whatever `deliver` asks; `build`
+   Real-ESRGANs anything under `min_long_edge_px` (`up_<result>.jpg`, Replicate, ~$0.005).
 3b. **Real face back** (`face_restore.py`, automatic, free). Generators "beautify" her into
    someone else, so her real face is warped (468-point mesh) onto the generated head. Base
    tones are matched to the painting, while her own fine detail and the painting's grain are

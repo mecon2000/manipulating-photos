@@ -28,12 +28,22 @@ def load_token():
     return None
 
 
-def upscale_one(src_path, scale, max_retries=8):
+def _client():
+    """replicate's own httpx transport ignores HTTPS_PROXY (fails behind a proxy): pass it in."""
     import replicate
+    proxy = os.environ.get("HTTPS_PROXY") or os.environ.get("https_proxy")
+    if not proxy:
+        return replicate.Client(api_token=load_token())
+    import httpx
+    return replicate.Client(api_token=load_token(), transport=httpx.HTTPTransport(proxy=proxy))
+
+
+def upscale_one(src_path, scale, max_retries=8):
+    client = _client()
     for attempt in range(max_retries):
         try:
             with open(src_path, "rb") as f:
-                out = replicate.run(
+                out = client.run(
                     "nightmareai/real-esrgan:42fed1c4974146d4d2414e2be2c5277c7fcf05fcc3a73abf41610695738c1d7b",
                     input={"image": f, "scale": scale, "face_enhance": False},
                 )

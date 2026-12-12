@@ -41,21 +41,6 @@
   },
   "layers": [
     {
-      "id": "enh_pencil_scribble",
-      "kind": "scribbles",
-      "z": "under",
-      "region": "around",
-      "params": {
-        "color": "$ink",
-        "opacity": 0.35,
-        "coverage": 0.15
-      },
-      "note": "loose sketch marks around the figure",
-      "enabled": true,
-      "enhance": true,
-      "riff": false
-    },
-    {
       "id": "enh_ochre_strip",
       "kind": "scrape_streaks",
       "z": "under",

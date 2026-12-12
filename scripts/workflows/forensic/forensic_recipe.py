@@ -277,6 +277,32 @@ def review(d, style, model):
         return rs[0], f"review failed ({e}); took result 1"
 
 
+def ensure_size(d, chosen, req):
+    """Instinct often ignores `deliver.min_long_edge_px` and sends ~1.5K: Real-ESRGAN it here
+    (Replicate, ~$0.005) so her face and the print size hold up. Never blocks the piece."""
+    from PIL import Image
+    want = req.get("deliver", {}).get("min_long_edge_px", 2048)
+    with Image.open(chosen) as im:
+        have = max(im.size)
+    if have >= want * 0.95:
+        return chosen
+    out = d / f"up_{chosen.stem}.jpg"
+    if not out.exists() or out.stat().st_mtime < chosen.stat().st_mtime:
+        try:
+            import io
+            import upscale_replicate as UP
+            data = UP.upscale_one(chosen, 2 if want <= have * 2.2 else 4)
+            im = Image.open(io.BytesIO(data)).convert("RGB")
+            if max(im.size) > want:
+                im.thumbnail((want, want), Image.LANCZOS)
+            im.save(out, quality=95)
+        except Exception as e:
+            print(f"upscale failed ({str(e)[:200]}) — keeping {have}px", flush=True)
+            return chosen
+    print(f"upscaled {chosen.name}: {have}px was under the requested {want}px", flush=True)
+    return out
+
+
 def build(piece, pick, wildness, model="sonnet", strength=0.55, no_face=False):
     d = INBOX / piece
     req = json.loads((d / "request.json").read_text())
@@ -293,6 +319,7 @@ def build(piece, pick, wildness, model="sonnet", strength=0.55, no_face=False):
         notes = (d / "NOTES.md").read_text() if (d / "NOTES.md").exists() else "no results"
         sys.exit(f"no restyle for {piece} (Instinct and Tensor Art both failed): {notes}")
     print(f"picked {chosen.name}: {why}", flush=True)
+    chosen = ensure_size(d, chosen, req)
     face = None
     if not no_face:          # generators "beautify" her into someone else: put her real face back
         import face_restore as FR

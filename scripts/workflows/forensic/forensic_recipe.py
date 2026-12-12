@@ -165,10 +165,9 @@ write the reason into `NOTES.md` and still create `DONE`.
   in the result, and nothing in `never_do` may appear. `ref.jpg` is the style reference
   image (use it as a style/image reference if your generator supports one). Take nothing
   from its content.
-- **Size (required):** exactly the aspect ratio of `photo.jpg`, at least **{min_long}px on
-  the long edge** (`request.json` → `deliver`). Generate at the model's largest native size;
-  if that is still smaller, upscale with a real AI upscaler (Real-ESRGAN class), not a plain
-  resize. Save as high-quality JPG (quality 95).
+- **Size:** exactly the aspect ratio and orientation of `photo.jpg` (`request.json` → `deliver`),
+  at the generator's largest native size. **Do not upscale or resize** the result: we do that
+  here. Save as high-quality JPG (quality 95).
 - The result gets split into layers (subject, background, accents), so keep the subject
   readable against the background. No text, no frame, no watermark.
 
@@ -199,12 +198,12 @@ def stage(slug, photo, piece, n):
                     ["text", "watermark", "signature", "frame border"])
     pw, ph = Image.open(d / "photo.jpg").size
     min_long = max(2048, max(pw, ph))          # never smaller than the photo we sent, at least 2K
-    deliver = {"aspect_w_h": [pw, ph], "min_long_edge_px": min_long, "format": "jpg", "jpg_quality": 95,
-               "upscale_if_needed": "AI upscaler (Real-ESRGAN class), never a plain resize"}
-    (d / "REQUEST.md").write_text(REQUEST_MD.format(piece=piece, n=n, prompt=prompt, negative=neg,
-                                                    min_long=min_long))
+    deliver = {"aspect_w_h": [pw, ph], "size": "largest native size", "upscale": False,
+               "format": "jpg", "jpg_quality": 95}
+    (d / "REQUEST.md").write_text(REQUEST_MD.format(piece=piece, n=n, prompt=prompt, negative=neg))
     (d / "request.json").write_text(json.dumps({"piece": piece, "recipe": slug, "photo": str(photo),
                                                 "n": n, "deliver": deliver,
+                                                "upscale_here_to_px": min_long,     # ensure_size()
                                                 "staged": time.strftime("%F %T")}, indent=2))
     return d
 
@@ -297,10 +296,10 @@ def review(d, style, model):
 
 
 def ensure_size(d, chosen, req):
-    """Instinct often ignores `deliver.min_long_edge_px` and sends ~1.5K: Real-ESRGAN it here
+    """Instinct delivers the generator's native size (~1.5K) and is told not to enlarge: Real-ESRGAN it here
     (Replicate, ~$0.005) so her face and the print size hold up. Never blocks the piece."""
     from PIL import Image
-    want = req.get("deliver", {}).get("min_long_edge_px", 2048)
+    want = req.get("upscale_here_to_px") or req.get("deliver", {}).get("min_long_edge_px", 2048)
     with Image.open(chosen) as im:
         have = max(im.size)
     if have >= want * 0.95:

@@ -22,7 +22,10 @@
 
 .new-box { background: var(--bg-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 18px; }
 .new-box h3 { margin: 4px 0 8px; font-size: 14px; color: var(--fg-dim); font-weight: 600; }
-.recipe-pick { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+/* two rows, scrolling sideways together */
+.recipe-pick { display: grid; grid-template-rows: repeat(2, auto); grid-auto-flow: column; grid-auto-columns: 150px;
+  justify-content: start; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+.recipe-pick > .empty-hint { white-space: nowrap; }
 .recipe-opt { flex: none; width: 150px; background: var(--bg-3); border: 2px solid var(--border);
   border-radius: 8px; overflow: hidden; cursor: pointer; color: var(--fg); padding: 0; text-align: left; }
 .recipe-opt.sel { border-color: var(--accent); }

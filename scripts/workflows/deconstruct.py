@@ -332,7 +332,7 @@ def main():
                       f"subfolder named after the technique")
             jobs = [(sub.name, imgs(sub)) for sub in sorted(d.iterdir())
                     if sub.is_dir() and not sub.name.startswith("_")
-                    and sub.name.lower() != "done" and imgs(sub)]
+                    and sub.name.lower() not in ("done", "candidate") and imgs(sub)]
         else:
             jobs.append((a.name or d.name, imgs(d)))
     if not jobs:

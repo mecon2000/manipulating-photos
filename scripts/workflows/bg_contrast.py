@@ -37,13 +37,14 @@ def _tone(rgb, p):
     c = _f(p, "contrast", 1)
     if c != 1:
         out = out.mean() + (out - out.mean()) * c
+    out = np.clip(out, 0, 1)                    # contrast can go below 0, and a negative ** 0.8 is NaN
     y = (out @ LUM)[..., None]
     out = y + (out - y) * _f(p, "saturation", 1)
     t = _f(p, "temperature", 0)
     if t:
         out = out * np.array([1 + 0.28 * t, 1 + 0.02 * t, 1 - 0.32 * t], np.float32)
-        out = out * (y / np.maximum((out @ LUM)[..., None], 1e-3)) ** 0.8        # tint, not brightness
-    return out
+        out = out * (y / np.maximum((out @ LUM)[..., None], 1e-3)).clip(0, 4) ** 0.8        # tint, not brightness
+    return np.clip(out, 0, 1)
 
 
 def gen_bg_tone(L, ctx):

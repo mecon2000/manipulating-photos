@@ -331,7 +331,8 @@ def main():
                 print(f"WARN: {len(loose)} loose image(s) in {d} ignored — put them in a "
                       f"subfolder named after the technique")
             jobs = [(sub.name, imgs(sub)) for sub in sorted(d.iterdir())
-                    if sub.is_dir() and not sub.name.startswith("_") and imgs(sub)]
+                    if sub.is_dir() and not sub.name.startswith("_")
+                    and sub.name.lower() != "done" and imgs(sub)]
         else:
             jobs.append((a.name or d.name, imgs(d)))
     if not jobs:

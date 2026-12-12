@@ -118,6 +118,8 @@ const SLIDERS = {
            ["length", "length", 0.05, 0.8, 0.01, 0.35], ["branch", "branching", 0, 1, 0.02, 0.5]],
   paper_scraps: [["opacity", "visibility", 0, 1, 0.02, 0.9], ["count", "amount", 1, 40, 1, 8],
                  ["shadow", "shadows", 0, 1, 0.02, 0.4]],
+  background: [["blur", "blur", 0, 0.08, 0.001, 0], ["opacity", "visibility", 0, 1, 0.02, 1],
+               ["brightness", "brightness", 0.2, 1.6, 0.02, 1]],
   asset: [["opacity", "visibility", 0, 1, 0.02, 0.9], ["coverage", "size", 0.01, 0.08, 0.002, 0.06],
           ["shadow", "shadow", 0, 1, 0.02, 0.6]],
 };
@@ -140,7 +142,7 @@ function sliderBox(L, ctx) {
     val.textContent = r.value;
     r.oninput = () => {
       val.textContent = r.value;
-      if (k === "opacity" && ctx.onPreview) ctx.onPreview(L, k, Number(r.value));   // instant
+      if ((k === "opacity" || L.id === "background") && ctx.onPreview) ctx.onPreview(L, k, Number(r.value));   // instant
       else if (ctx.onPeek) ctx.onPeek(L, k, r.value);       // low-res redraw of this layer
     };
     // while a finger is on the slider the page must not rebuild the panel (a rebuild
@@ -162,21 +164,33 @@ function pretty(id) {
 }
 
 function fixedRow(L, ctx) {
-  const isBase = L.z === "base";
+  const isBg = L.id === "background";         // the picture's own background: on/off + blur
+  const isBase = L.z === "base" && !isBg;
   const row = el("div", "layer-row fixed-row" + (isBase || L.enabled ? "" : " off"));
   row.appendChild(el("span", "drag-handle dim", "·"));
   if (!isBase) {                  // grain & scratches can be switched off; paper can't
     const cb = el("input");
     cb.type = "checkbox";
     cb.checked = !!L.enabled;
-    cb.title = "show / hide grain & scratches";
+    cb.title = isBg ? "show / hide the background (off = plain paper)" : "show / hide grain & scratches";
     cb.onchange = () => ctx.onToggle(L, cb.checked);
     row.appendChild(cb);
   }
-  const n = el("span", "layer-name", isBase ? "paper" : "grain & scratches");
-  n.title = isBase ? "the paper background" : `finish (${L.blend || "normal"})`;
+  const n = el("span", "layer-name", isBase ? "paper" : isBg ? "background" : "grain & scratches");
+  n.title = isBase ? "blank paper, under everything" : isBg ? "the picture's own background, with her painted out" : `finish (${L.blend || "normal"})`;
   row.appendChild(n);
-  return row;
+  if (!isBg) return row;
+  const tune = el("button", "seedbtn" + (openSliders.has(L.id) ? " active" : ""), "⚙");
+  tune.title = "blur, visibility, brightness";
+  tune.onclick = () => {
+    openSliders.has(L.id) ? openSliders.delete(L.id) : openSliders.add(L.id);
+    ctx.onRefresh();
+  };
+  row.appendChild(tune);
+  const wrap = el("div", "bg-item");
+  wrap.appendChild(row);
+  if (openSliders.has(L.id)) wrap.appendChild(sliderBox(L, ctx));
+  return wrap;
 }
 
 function layerRows(wrap, L, ctx, list) {

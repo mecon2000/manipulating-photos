@@ -74,6 +74,12 @@ def style_palette(style):
             "accent": max(acc, key=_lum), "accent2": min(acc, key=_lum)}
 
 
+# every forensic recipe: her shadow on the background, so she pops off it
+SHADOW = {"id": "model_shadow", "kind": "drop_shadow", "z": "under", "region": "anywhere",
+          "params": {"color": "$ink", "opacity": 0.5, "angle": 135, "distance": 0.03, "blur": 0.018, "spread": 0.004},
+          "note": "her shadow on the background, so she pops", "enabled": True, "enhance": True, "riff": False}
+
+
 # ---------- create / sync ----------
 def cmd_create(a):
     ref = Path(a.ref).expanduser().resolve()      # a batch folder of one style: pass its lead image
@@ -86,6 +92,8 @@ def cmd_create(a):
     for L in layers:
         L.setdefault("enabled", True); L["enhance"] = True; L.setdefault("riff", False)
         L.setdefault("z", "over"); L.setdefault("region", "anywhere"); L.setdefault("params", {})
+    if not any(L["kind"] == "drop_shadow" for L in layers):
+        layers.append(dict(SHADOW, params=dict(SHADOW["params"])))
     med = style.get("medium", {})
     R = {"schema": 1, "name": slug, "refs": [str(ref)],
          "summary": a.summary or med.get("rendering_technique", ""),
@@ -95,7 +103,7 @@ def cmd_create(a):
          # the photo IS the styled image (Instinct made it): keep its colours, no B&W/duotone
          "base": {"bw": False, "look": "paper", "edge_dissolve": 0, "palette_name": "style",
                   "note": "forensic: the source is Instinct's restyle of the photo; colours kept as-is"},
-         "background": {"mode": "plate", "note": "the restyled image's own background with the subject filled in"},
+         "background": {"mode": "plate", "color": "$bg", "note": "the restyled image's own background with the subject filled in"},
          "layers": layers,
          "forensic": {"style_json": f"{slug}.style.json", "ref": f"{slug}.ref.jpg"},
          "style": style}

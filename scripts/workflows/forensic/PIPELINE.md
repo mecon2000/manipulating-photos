@@ -58,6 +58,9 @@ dramatic paint on Nastia, 3 pieces"). Each piece:
    in) → enhancement layers (under) → subject cut → enhancement layers (over) →
    random riff layers (`--wildness`, default 0.4). Add extra separations (sky, text)
    only when the image has them.
+   In /compose the **background** row can be switched off (plain paper in the palette's `$bg`) and has
+   blur / visibility / brightness sliders. `model_shadow` (her drop shadow) is in every forensic
+   recipe. Picking another palette repaints the whole picture (`palette_shift` in layer_compose.py).
 5. **Show it.** The piece is in /compose (`/compose/p/<piece>`), with every layer
    toggleable, movable and re-seedable. Send `final.jpg` to the user.
 

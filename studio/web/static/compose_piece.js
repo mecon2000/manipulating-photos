@@ -132,7 +132,8 @@ async function redraw() {
         return { ...L, enabled: true, removed: false, url: raw, liveMask: live.mask };
       }
       if (moving && L.id === moving) return { ...L, enabled: false, url: layerSrc(L) };   // shown as handles
-      const row = { ...L, url: L._peek ? L._peek.url : layerSrc(L), opScale: L._opScale };
+      const row = { ...L, url: L._peek ? L._peek.url : layerSrc(L), opScale: L._opScale,
+                    blur: L._blur, bright: L._bright };
       if (L._tfDraw && overrides[L.id] == null) {          // moved: draw the unmoved PNG, transformed
         row.url = L._tfDraw.url; row.tf = L._tfDraw.tf;
       }
@@ -580,6 +581,13 @@ const panelCtx = () => ({
   onRefresh() { renderAll(); },
   onPeek(L, key, value) { peekLayer(L, key, value); },
   onPreview(L, key, value) {               // visibility: scale the shown PNG, no server
+    const base = (L._baked && L._baked[key]) || 0;
+    if (key === "blur") {                   // background: more blur shows live, less blur after the render
+      L._blur = Math.sqrt(Math.max(0, value * value - base * base));
+      redrawSoon();
+      return;
+    }
+    if (key === "brightness") { L._bright = base ? value / base : 1; redrawSoon(); return; }
     if (key !== "opacity") return;
     const b = (L._baked && L._baked.opacity) || 1;
     L._opScale = value / b;

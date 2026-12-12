@@ -34,7 +34,8 @@
   },
   "background": {
     "mode": "plate",
-    "note": "the restyled image's own background with the subject filled in"
+    "note": "the restyled image's own background with the subject filled in",
+    "color": "$bg"
   },
   "layers": [
     {
@@ -95,6 +96,24 @@
         "coverage": 1
       },
       "note": "print/film grain",
+      "enabled": true,
+      "enhance": true,
+      "riff": false
+    },
+    {
+      "id": "model_shadow",
+      "kind": "drop_shadow",
+      "z": "under",
+      "region": "anywhere",
+      "params": {
+        "color": "$ink",
+        "opacity": 0.5,
+        "angle": 135,
+        "distance": 0.03,
+        "blur": 0.018,
+        "spread": 0.004
+      },
+      "note": "her shadow on the background, so she pops",
       "enabled": true,
       "enhance": true,
       "riff": false

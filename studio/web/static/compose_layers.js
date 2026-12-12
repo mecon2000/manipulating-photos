@@ -88,6 +88,9 @@ export async function composite(W, H, layers, compare, onProgress) {
         ctx.restore();
       } else ctx.drawImage(src, x0, 0, W, H);
     };
+    if (L.blur > 0 || (L.bright != null && L.bright !== 1)) {   // background sliders, live
+      ctx.filter = `blur(${((L.blur || 0) * Math.min(W, H)).toFixed(2)}px) brightness(${L.bright ?? 1})`;
+    }
     // visibility preview: the PNG scaled by new/old (exact below 1; above 1, re-stacked)
     let k = L.opScale == null || !isFinite(L.opScale) ? 1 : Math.max(0, L.opScale);
     while (k > 1e-3) {
@@ -96,6 +99,7 @@ export async function composite(W, H, layers, compare, onProgress) {
       k -= 1;
     }
     ctx.globalAlpha = 1;
+    ctx.filter = "none";
   });
   ctx.restore();
   ctx.globalCompositeOperation = "source-over";

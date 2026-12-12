@@ -231,6 +231,7 @@ def cmd_init(a):
             while L["id"] in ids:
                 L["id"] += "_r"
             P["layers"].append(L)
+    P["layers"].sort(key=lambda L: L.get("kind") == "drop_shadow" and L.get("z") == "under")  # her shadow falls on everything behind her
     P["decisions"].append({"t": time.strftime("%F %T"), "init": {
         "disable": a.disable, "set": a.set, "wildness": a.wildness, "context": a.context}})
     save(d, P)
@@ -462,6 +463,30 @@ def clean_plate(rgb, mask, s, d=None):
     return rgb * (1 - a) + fill * a
 
 
+def palette_shift(rgb, src, dst):
+    """Repaint a colour picture from palette `src` to palette `dst` ({role: hex}): every pixel
+    takes the colour shift of the source-palette colours it is closest to (LAB, soft weights),
+    so shading, texture and edges stay while the colour scheme changes. Used by 'plate'
+    (forensic) pieces, whose colours live in the picture and not in the layers."""
+    import cv2
+    pairs, seen = [], set()
+    for r in src:
+        if r in dst and src[r].lower() not in seen and r not in ("ghost", "skin"):   # those two are mixes
+            seen.add(src[r].lower()); pairs.append((src[r], dst[r]))
+    if not pairs or all(a.lower() == b.lower() for a, b in pairs):
+        return rgb
+    to = lambda h: cv2.cvtColor(wl.hex_rgb(h).reshape(1, 1, 3).astype(np.float32), cv2.COLOR_RGB2LAB)[0, 0]
+    A, B = np.array([to(a) for a, _ in pairs]), np.array([to(b) for _, b in pairs])
+    lab = cv2.cvtColor(np.clip(rgb, 0, 1).astype(np.float32), cv2.COLOR_RGB2LAB)
+    px = lab.reshape(-1, 3)
+    w = np.stack([np.exp(-(((px - a) * (0.6, 1, 1)) ** 2).sum(1) / (2 * 14.0 ** 2)) + 1e-6 /
+                  (1 + ((px - a) ** 2).sum(1)) for a in A], 1).astype(np.float32)
+    w /= w.sum(1, keepdims=True)
+    out = px + w @ (B - A).astype(np.float32)
+    out = cv2.cvtColor(out.reshape(lab.shape).astype(np.float32), cv2.COLOR_LAB2RGB)
+    return np.clip(out, 0, 1).astype(np.float32)
+
+
 def focus_map(mask, s):
     """1 on/near the figure, falling off into the margins — decorations pile up
     behind her and the edges of the paper stay quiet (as in the refs)."""
@@ -580,6 +605,11 @@ def build(d, P, full=False, all_layers=False, only=None, only_seeds=None, previe
             return [_res(x) for x in v]
         return v
     base, bgc = _res(dict(P["base"])), _res(dict(P["background"]))
+    # 'plate' pieces: the colours are in the picture itself -> another palette repaints the
+    # picture (and any layer colour written as a literal hex) instead of only the $role layers
+    shift = None
+    if bgc.get("mode") == "plate" and pal_sets and pal_name != next(iter(pal_sets)):
+        shift = (pal_sets[next(iter(pal_sets))], pal_sets[pal_name])
     # base.gradient ("$ink,$mid,$key"): with any palette other than the recipe's first one,
     # things painted from fixed images (palette_ref, an AI backdrop) are repainted through it,
     # so the WHOLE picture follows the palette, not just the procedural layers
@@ -659,24 +689,44 @@ def build(d, P, full=False, all_layers=False, only=None, only_seeds=None, previe
     yy, xx = np.mgrid[0:H, 0:W]
     vig = 1 - 0.12 * (((xx - W / 2) / (W / 2)) ** 2 + ((yy - H / 2) / (H / 2)) ** 2) / 2
     out *= (tone * vig)[..., None]
+    # bottom of the stack: "paper" (a blank sheet, always there) + "background" (the picture's own
+    # background, if this piece has one): background.enabled / .blur / .opacity / .brightness
+    bg = None
     if bgc.get("mode") == "keep":
-        out = rgb.copy()
+        bg = rgb.copy()
     elif bgc.get("mode") == "plate":      # the photo's own BG with her painted out (forensic recipes)
-        out = clean_plate(rgb, mask, s, d)
-    if photo_t is not None and bgc.get("mode") != "flat":     # her own BG, defocused + darkened
-        from scipy.ndimage import gaussian_filter as _gf
-        bl = float(bgc.get("blur", 0.02)) * s
-        out = _gf(photo_t, (bl, bl, 0)) * float(bgc.get("brightness", 0.55))
-        lift = float(bgc.get("lift", 0))          # toward white: high-key milky backgrounds
+        bg = clean_plate(rgb, mask, s, d)
+        if shift:
+            bg = palette_shift(bg, *shift)
+    own = photo_t is not None and bgc.get("mode") != "flat"     # her own BG, defocused + darkened
+    if own:
+        bg = photo_t
+    bg_blur = float(bgc.get("blur", 0.02 if own else 0))
+    bg_br = float(bgc.get("brightness", 0.55 if own else 1.0))
+    if not own and bgc.get("mode") == "keep":      # blur/brightness never applied here: keep old pieces identical
+        bg_blur, bg_br = float(bgc.get("bg_blur", 0)), 1.0
+    paper_layer = wl.Layer(out.copy(), np.ones((H, W), np.float32))
+    stack = [{"id": "paper", "z": "base", "enabled": True, "layer": paper_layer}]
+    if bg is not None:
+        if bg_blur > 0:                            # edges mirrored, so the frame never darkens
+            from scipy.ndimage import gaussian_filter as _gf
+            bg = _gf(bg, (bg_blur * s, bg_blur * s, 0))
+        bg = bg * bg_br
+        lift = float(bgc.get("lift", 0)) if own else 0.0          # toward white: high-key milky backgrounds
         if lift > 0:
-            out = 1 - (1 - np.clip(out, 0, 1)) * (1 - lift)
-    stack = [{"id": "paper", "z": "base", "enabled": True,
-              "layer": wl.Layer(out.copy(), np.ones((H, W), np.float32))}]
+            bg = 1 - (1 - np.clip(bg, 0, 1)) * (1 - lift)
+        op = float(bgc.get("opacity", 1.0))
+        bg_on = bgc.get("enabled", True) not in (False, "false", 0, "0")
+        bl = wl.Layer(bg.astype(np.float32), np.full((H, W), op, np.float32))
+        if bg_on:
+            out = composite(out, bl)
+        stack.append({"id": "background", "z": "base", "enabled": bg_on, "layer": bl,
+                      "params": {"opacity": op, "blur": bg_blur, "brightness": bg_br}})
 
     # per-layer cache (preview only): a slider move re-generates just that layer — the
     # others come back from disk. Key = the layer + everything global it can see + code.
     cdir = LAYER_CACHE / d.name
-    glob_key = json.dumps({k: v for k, v in P.items() if k not in ("layers", "decisions", "themes", "wildness")},
+    glob_key = json.dumps({k: v for k, v in P.items() if k not in ("layers", "decisions", "themes", "wildness", "background")},
                           sort_keys=True, default=str) + \
         "".join(str(Path(f).stat().st_mtime_ns) for f in (wl.__file__, __file__, d / "source.jpg")) + \
         str((W, H, bool(face), (d / "mask.png").stat().st_mtime_ns if (d / "mask.png").exists() else 0))
@@ -714,7 +764,11 @@ def build(d, P, full=False, all_layers=False, only=None, only_seeds=None, previe
         return {**L, "params": pr}
 
     def _run_raw(L):
+        raw_c = (L.get("params") or {}).get("color")
         L = _numify(_res(L))
+        if shift and isinstance(raw_c, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", raw_c.strip()):
+            c = palette_shift(wl.hex_rgb(raw_c.strip()).reshape(1, 1, 3).astype(np.float32), *shift)[0, 0]
+            L["params"]["color"] = "#" + "".join(f"{int(round(float(v) * 255)):02x}" for v in c)
         if repaint and L.get("kind") == "backdrop":
             L = dict(L, params=dict(L.get("params") or {}, recolor=repaint))
         g = wl.GENERATORS.get(L["kind"])
@@ -852,6 +906,8 @@ def build(d, P, full=False, all_layers=False, only=None, only_seeds=None, previe
     m = edge_dissolve(mask, float(base.get("edge_dissolve", 0)), s, rng0,
                       keep_layout=bool(base.get("edge_keep_layout", False)))
     subj_rgb = photo_t if photo_t is not None else (lum[..., None] * paper) if lum is not None else rgb
+    if shift and subj_rgb is rgb:
+        subj_rgb = palette_shift(rgb, *shift)
     cut = next((L for L in live if L["kind"] == "subject_cut"), None)
     if cut is not None:
         subj_rgb, m = slice_subject(subj_rgb, m, sbox, np.random.default_rng(int(cut.get("seed", 1))), s)
@@ -977,7 +1033,7 @@ def render(d, P, full=False, event="render", **meta):
                             "removed": bool(L.get("removed")), "blend": e["layer"].blend,
                             "riff": bool(L.get("riff")), "note": L.get("note", ""),
                             "seed": L.get("seed"), "variants": L.get("variants", []),
-                            "params": (L or {}).get("params", {}), "v": e.get("key"),
+                            "params": (L or {}).get("params", {}) or e.get("params", {}), "v": e.get("key"),
                             "ink": _ink(e["layer"].alpha), "raw": rawrel, "geom": e.get("geom"), "pre": prerel})
     if full:
         from psd_layers import write_psd

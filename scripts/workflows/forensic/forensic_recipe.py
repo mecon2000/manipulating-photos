@@ -76,7 +76,7 @@ def style_palette(style):
 
 # ---------- create / sync ----------
 def cmd_create(a):
-    ref = Path(a.ref).expanduser().resolve()
+    ref = Path(a.ref).expanduser().resolve()      # a batch folder of one style: pass its lead image
     sj = ref.with_name(f"{ref.stem} style.json")
     if not sj.exists():
         sys.exit(f"missing {sj} — write the style.json first (EXTRACT.md)")
@@ -103,7 +103,7 @@ def cmd_create(a):
     (GIT_RECIPES / f"{slug}.json").write_text(json.dumps(R, indent=2, ensure_ascii=False))
     copy(sj, GIT_RECIPES / f"{slug}.style.json")
     from PIL import Image, ImageOps
-    im = ImageOps.exif_transpose(Image.open(ref)).convert("RGB")
+    im = ImageOps.exif_transpose(Image.open(a.ref_image or ref)).convert("RGB")   # what Instinct sees
     im.thumbnail((1024, 1024))
     im.save(GIT_RECIPES / f"{slug}.ref.jpg", quality=88)
     sync([slug])
@@ -331,6 +331,7 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
     c = sub.add_parser("create"); c.add_argument("ref"); c.add_argument("--name", required=True)
     c.add_argument("--enhance"); c.add_argument("--summary")
+    c.add_argument("--ref-image", help="send this image instead of REF (cleaned / SFW crop of it)")
     sy = sub.add_parser("sync"); sy.add_argument("slugs", nargs="*")
     p = sub.add_parser("piece"); p.add_argument("slug"); p.add_argument("--photo", required=True)
     p.add_argument("--name"); p.add_argument("--n", type=int, default=2)

@@ -1,0 +1,186 @@
+{
+  "schema": 1,
+  "name": "red-cream-halftone-poster",
+  "refs": [
+    "/home/rong/.openclaw/workspace/shared/refs/Done/red cream halftone poster.jpeg"
+  ],
+  "summary": "Three-ink halftone poster: charcoal and cream figure against a flat red sky with diagonal architecture.",
+  "palette": [
+    "#404740",
+    "#d7d8ba",
+    "#84887c",
+    "#c92c2d"
+  ],
+  "palettes": {
+    "style": {
+      "ink": "#404740",
+      "bg": "#404740",
+      "smoke": "#d7d8ba",
+      "ghost": "#aeb09b",
+      "skin": "#696e64",
+      "mid": "#84887c",
+      "key": "#84887c",
+      "accent": "#c92c2d",
+      "accent2": "#c92c2d"
+    }
+  },
+  "aspect": "2:3 portrait",
+  "base": {
+    "bw": false,
+    "look": "paper",
+    "edge_dissolve": 0,
+    "palette_name": "style",
+    "note": "forensic: the source is Instinct's restyle of the photo; colours kept as-is"
+  },
+  "background": {
+    "mode": "plate",
+    "note": "the restyled image's own background with the subject filled in"
+  },
+  "layers": [
+    {
+      "id": "enh_debris",
+      "kind": "splatter",
+      "z": "under",
+      "region": "top",
+      "params": {
+        "color": "$ink",
+        "coverage": 0.06,
+        "opacity": 0.85,
+        "size": "small"
+      },
+      "note": "dark debris flecks in the red",
+      "enabled": true,
+      "enhance": true,
+      "riff": false
+    },
+    {
+      "id": "enh_line_screen",
+      "kind": "line_screen",
+      "z": "over",
+      "region": "anywhere",
+      "params": {
+        "color": "$ink",
+        "opacity": 0.18,
+        "angle": 45,
+        "period": 0.005,
+        "where": "background"
+      },
+      "note": "faint extra screen on the background",
+      "enabled": true,
+      "enhance": true,
+      "riff": false
+    },
+    {
+      "id": "enh_scratches",
+      "kind": "scratches",
+      "z": "over",
+      "region": "anywhere",
+      "params": {
+        "color": "#D7D8BA",
+        "coverage": 0.06,
+        "opacity": 0.4
+      },
+      "note": "cream print wear",
+      "enabled": true,
+      "enhance": true,
+      "riff": false
+    },
+    {
+      "id": "enh_grain",
+      "kind": "grain",
+      "z": "over",
+      "region": "anywhere",
+      "params": {
+        "opacity": 0.06,
+        "coverage": 1
+      },
+      "note": "print/film grain",
+      "enabled": true,
+      "enhance": true,
+      "riff": false
+    }
+  ],
+  "forensic": {
+    "style_json": "red-cream-halftone-poster.style.json",
+    "ref": "red-cream-halftone-poster.ref.jpg"
+  },
+  "style": {
+    "medium": {
+      "classification": "mixed",
+      "rendering_technique": "two-ink screen print from a hard-contrast photo: round halftone dots in all midtones, flat solid ink elsewhere, slight misregistration wear",
+      "era_or_movement": "constructivist-flavoured gig poster, mid-century offset print revival"
+    },
+    "palette": {
+      "polarity": "high-contrast",
+      "temperature": "neutral",
+      "colors": [
+        {
+          "role": "ground",
+          "hex": "#404740",
+          "dominance_pct": 40
+        },
+        {
+          "role": "surface",
+          "hex": "#D7D8BA",
+          "dominance_pct": 32
+        },
+        {
+          "role": "primary_ink",
+          "hex": "#84887C",
+          "dominance_pct": 8
+        },
+        {
+          "role": "accent",
+          "hex": "#C92C2D",
+          "dominance_pct": 20
+        }
+      ],
+      "saturation_ceiling": "balanced",
+      "banned_hues": [
+        "blue",
+        "purple/violet",
+        "yellow",
+        "orange",
+        "natural skin colour",
+        "pure white",
+        "pure black"
+      ]
+    },
+    "lighting_and_atmosphere": {
+      "key_light_direction": "hard directional sun from the upper front, about 45-60 degrees above",
+      "shadows": "solid green-charcoal shapes with halftone-dot transitions, about 40% of the frame",
+      "highlights_and_glow": "bare cream paper for all highlights; no glow, strictly flat",
+      "texture_and_grain": "visible round halftone dots, fine ink speckle, worn print flecks"
+    },
+    "composition_and_camera": {
+      "aspect_ratio": "2:3 portrait",
+      "layout_grammar": "figure fills the lower two thirds, flat red sky above, diagonal dark architecture on both sides",
+      "focal_hierarchy": "face against red -> pale hair or shoulders -> diagonal buildings -> debris flecks in the red",
+      "depth_and_lens": "strong low camera looking up, 28-35mm feel, flat graphic depth",
+      "negative_space_ratio": "balanced: about 20-25% flat red empty area at the top"
+    },
+    "materials_and_geometry": {
+      "surfaces": "uncoated matte paper, flat ink",
+      "shapes_and_edges": "hard stencil-like edges between charcoal and cream; hair as sharp cream strands",
+      "icon_and_line_style": "no outlines; recurring halftone dots, small dark angular debris flecks, tiny red marks"
+    },
+    "typography": null,
+    "reproduction_guardrails": {
+      "must_preserve": [
+        "Exactly three inks: green-charcoal, cream paper and flat poster red",
+        "Red appears only as the flat sky/background area behind the head, 15-25% of the frame",
+        "Visible round halftone dots in all midtones on skin and clothing",
+        "Figure rendered in cream and charcoal only, no red on the skin",
+        "Dark diagonal buildings or structures at the sides, breaking into debris flecks"
+      ],
+      "never_do": [
+        "Continuous-tone photographic greys or smooth gradients",
+        "Any fourth colour or natural skin tone",
+        "Pure white or pure black",
+        "Red on the face, or a red wash over the figure",
+        "Text, letters, logos or a signature"
+      ],
+      "style_prompt_seed": "Three-ink screen-print poster, green-charcoal and cream figure with round halftone dots in every midtone, hard directional light, flat poster-red sky behind the head, dark diagonal architecture at the sides, angular debris flecks, worn matte paper, low camera angle."
+    }
+  }
+}

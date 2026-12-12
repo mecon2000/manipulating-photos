@@ -1,0 +1,88 @@
+{
+  "medium": {
+    "classification": "mixed",
+    "rendering_technique": "fine black ink and technical-pen line drawing over a soft grey airbrushed figure; hairline to 2px-feel strokes, very sharp",
+    "era_or_movement": "contemporary digital fashion sketch crossed with architectural construction drawing"
+  },
+  "palette": {
+    "polarity": "light",
+    "temperature": "neutral",
+    "colors": [
+      {
+        "role": "ground",
+        "hex": "#F6F2F0",
+        "dominance_pct": 47
+      },
+      {
+        "role": "surface",
+        "hex": "#D3CFCD",
+        "dominance_pct": 19
+      },
+      {
+        "role": "primary_ink",
+        "hex": "#8F8A87",
+        "dominance_pct": 22
+      },
+      {
+        "role": "secondary_ink",
+        "hex": "#231F1E",
+        "dominance_pct": 9
+      },
+      {
+        "role": "accent",
+        "hex": "#B9707E",
+        "dominance_pct": 2
+      },
+      {
+        "role": "accent",
+        "hex": "#702D34",
+        "dominance_pct": 1
+      }
+    ],
+    "saturation_ceiling": "muted",
+    "banned_hues": [
+      "blue",
+      "green",
+      "yellow",
+      "orange",
+      "warm natural skin",
+      "solid black background"
+    ]
+  },
+  "lighting_and_atmosphere": {
+    "key_light_direction": "soft diffused front-side light, about 45 degrees, low contrast",
+    "shadows": "pale to mid grey smooth shading on skin only; darkest values come from dense ink lines in the hair",
+    "highlights_and_glow": "soft light-grey skin highlights, no glow or bloom",
+    "texture_and_grain": "slight paper tooth, faint vertical grey and blush wash streaks"
+  },
+  "composition_and_camera": {
+    "aspect_ratio": "5:6 portrait",
+    "layout_grammar": "figure centred and surrounded by long straight vertical and horizontal guide lines that run to the frame edge, plus large loose arcs",
+    "focal_hierarchy": "face in soft grey -> single dusty-rose accent -> looping hair lines -> straight grid lines -> fading lower body",
+    "depth_and_lens": "flat 2D, no depth of field, eye-level",
+    "negative_space_ratio": "generous: about 45% bare off-white paper"
+  },
+  "materials_and_geometry": {
+    "surfaces": "matte off-white paper, dry ink",
+    "shapes_and_edges": "body edges drawn by thin open contours; lower body dissolves into unfinished line work",
+    "icon_and_line_style": "hairline to medium black strokes, overlapping loose circles and arcs, straight construction lines crossing with small node dots"
+  },
+  "typography": null,
+  "reproduction_guardrails": {
+    "must_preserve": [
+      "Off-white paper background with large bare areas",
+      "Long straight vertical and horizontal construction lines crossing the frame with small dots at intersections",
+      "Hair built from many overlapping looping ink lines and arcs",
+      "Face and skin in smooth neutral grey shading with real facial detail",
+      "Only one small dusty-rose accent, under 5% of the frame"
+    ],
+    "never_do": [
+      "Natural skin colour or a full-colour image",
+      "A dark, filled or realistic background",
+      "Construction lines crossing the eyes",
+      "Thick cartoon outlines or flat vector fills",
+      "Paint spatter, drips or grunge texture"
+    ],
+    "style_prompt_seed": "Fine black ink drawing on off-white paper, smooth neutral-grey shaded face and skin, hair built from overlapping looping hairlines and arcs, long straight vertical and horizontal construction lines with node dots, one small dusty-rose accent, lower body fading into sketch."
+  }
+}

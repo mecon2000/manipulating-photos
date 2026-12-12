@@ -1,0 +1,199 @@
+{
+  "schema": 1,
+  "name": "double-exposure-desert",
+  "refs": [
+    "/home/rong/.openclaw/workspace/shared/refs/Done/double exposure desert/double exposure desert 1.jpeg"
+  ],
+  "summary": "Backlit silhouette filled with desert dunes and a low sun, on an empty cream-peach background.",
+  "palette": [
+    "#f2c99c",
+    "#fde9cc",
+    "#562914",
+    "#b63810",
+    "#e0722f",
+    "#2f2010"
+  ],
+  "palettes": {
+    "style": {
+      "ink": "#2f2010",
+      "bg": "#f2c99c",
+      "smoke": "#fde9cc",
+      "ghost": "#aa8970",
+      "skin": "#462512",
+      "mid": "#562914",
+      "key": "#b63810",
+      "accent": "#e0722f",
+      "accent2": "#2f2010"
+    }
+  },
+  "aspect": "3:2 landscape (works in portrait)",
+  "base": {
+    "bw": false,
+    "look": "paper",
+    "edge_dissolve": 0,
+    "palette_name": "style",
+    "note": "forensic: the source is Instinct's restyle of the photo; colours kept as-is"
+  },
+  "background": {
+    "mode": "plate",
+    "note": "the restyled image's own background with the subject filled in"
+  },
+  "layers": [
+    {
+      "id": "enh_warm_haze",
+      "kind": "haze",
+      "z": "under",
+      "region": "anywhere",
+      "params": {
+        "color": "$accent",
+        "opacity": 0.22,
+        "spread": 0.14,
+        "coverage": 0.5
+      },
+      "note": "warm air glow around the silhouette",
+      "enabled": true,
+      "enhance": true,
+      "riff": false
+    },
+    {
+      "id": "enh_sun_rim",
+      "kind": "rim_light",
+      "z": "over",
+      "region": "anywhere",
+      "params": {
+        "color": "$accent",
+        "opacity": 0.5,
+        "direction": 20,
+        "width": 0.008,
+        "breakup": 0.3
+      },
+      "note": "thin backlight rim",
+      "enabled": true,
+      "enhance": true,
+      "riff": false
+    },
+    {
+      "id": "enh_sand_dust",
+      "kind": "embers",
+      "z": "over",
+      "region": "around",
+      "params": {
+        "color": "$accent",
+        "coverage": 0.18,
+        "opacity": 0.35,
+        "size": 0.5,
+        "trail": 0.2
+      },
+      "note": "a few drifting sand grains",
+      "enabled": true,
+      "enhance": true,
+      "riff": false
+    },
+    {
+      "id": "enh_grain",
+      "kind": "grain",
+      "z": "over",
+      "region": "anywhere",
+      "params": {
+        "opacity": 0.04,
+        "coverage": 1
+      },
+      "note": "print/film grain",
+      "enabled": true,
+      "enhance": true,
+      "riff": false
+    }
+  ],
+  "forensic": {
+    "style_json": "double-exposure-desert.style.json",
+    "ref": "double-exposure-desert.ref.jpg"
+  },
+  "style": {
+    "medium": {
+      "classification": "photo",
+      "rendering_technique": "in-camera-style double exposure: a backlit dark figure filled with a second landscape exposure, soft photographic blending, fine detail on hair and contour",
+      "era_or_movement": "editorial double-exposure portrait photography, warm monochrome film palette"
+    },
+    "palette": {
+      "polarity": "light",
+      "temperature": "warm",
+      "colors": [
+        {
+          "role": "ground",
+          "hex": "#F2C99C",
+          "dominance_pct": 42
+        },
+        {
+          "role": "surface",
+          "hex": "#FDE9CC",
+          "dominance_pct": 12
+        },
+        {
+          "role": "primary_ink",
+          "hex": "#562914",
+          "dominance_pct": 20
+        },
+        {
+          "role": "secondary_ink",
+          "hex": "#B63810",
+          "dominance_pct": 14
+        },
+        {
+          "role": "accent",
+          "hex": "#E0722F",
+          "dominance_pct": 8
+        },
+        {
+          "role": "accent",
+          "hex": "#2F2010",
+          "dominance_pct": 4
+        }
+      ],
+      "saturation_ceiling": "balanced",
+      "banned_hues": [
+        "blue",
+        "green",
+        "purple/violet",
+        "pink",
+        "neutral grey",
+        "pure white"
+      ]
+    },
+    "lighting_and_atmosphere": {
+      "key_light_direction": "low sun from behind, close to the horizon line inside the figure; figure backlit, about 170 degrees from camera",
+      "shadows": "figure falls to deep brown (#2F2010) with soft edges; no black; shadows tinted burnt orange",
+      "highlights_and_glow": "one small pale-orange sun glow on the dune line with a soft halo; thin warm light through hair edges",
+      "texture_and_grain": "clean, very fine film grain; crisp wind ripples in sand, individual hair strands visible"
+    },
+    "composition_and_camera": {
+      "aspect_ratio": "3:2 landscape (works in portrait)",
+      "layout_grammar": "one large figure on an empty flat background",
+      "focal_hierarchy": "contour of the face -> sun glow inside the head -> dune ridge line -> hair strands",
+      "depth_and_lens": "85-135mm portrait feel, flat studio-like backdrop; dunes inside read as distant wide landscape",
+      "negative_space_ratio": "generous: 45-55% empty warm cream background, no objects"
+    },
+    "materials_and_geometry": {
+      "surfaces": "smooth sand, skin and translucent hair, matte",
+      "shapes_and_edges": "precise clean outer silhouette, soft gradient blends inside it",
+      "icon_and_line_style": "no drawn lines; recurring diagonal dune ridges and sand ripples"
+    },
+    "typography": null,
+    "reproduction_guardrails": {
+      "must_preserve": [
+        "Dunes and a low sun are visible inside the figure's silhouette, not behind it",
+        "Background is one empty, flat, cream-to-peach gradient",
+        "Only cream, orange, rust and dark brown appear in the frame",
+        "Facial features stay readable through the dune exposure",
+        "Outer silhouette stays clean, with fine backlit hair strands"
+      ],
+      "never_do": [
+        "A desert landscape placed behind the figure as a normal background",
+        "Blue sky, green, or any cool colour",
+        "Pure black silhouette with no inner detail",
+        "Paint, brush strokes, spatter or drawn outlines",
+        "Dune edges or sun disc covering the eyes"
+      ],
+      "style_prompt_seed": "Warm double-exposure photograph, dark backlit silhouette filled with desert dunes and low glowing sun on a ridge line, facial contour still readable, rust, burnt orange and deep brown inside, empty cream-to-peach gradient background, fine hair strands, soft blends, fine film grain."
+    }
+  }
+}

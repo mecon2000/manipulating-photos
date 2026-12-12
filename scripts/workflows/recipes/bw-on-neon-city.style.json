@@ -1,0 +1,101 @@
+{
+  "medium": {
+    "classification": "mixed",
+    "rendering_technique": "high-contrast monochrome photo of the figure, lightly retouched with painted strokes, over a distressed multi-colour digital collage; sharp on the figure, streaked and scraped behind",
+    "era_or_movement": "contemporary urban pop-art photo collage, mixed-media street-art canvas"
+  },
+  "palette": {
+    "polarity": "high-contrast",
+    "temperature": "neutral",
+    "colors": [
+      {
+        "role": "ground",
+        "hex": "#121112",
+        "dominance_pct": 38
+      },
+      {
+        "role": "surface",
+        "hex": "#3C3A3C",
+        "dominance_pct": 18
+      },
+      {
+        "role": "primary_ink",
+        "hex": "#797677",
+        "dominance_pct": 16
+      },
+      {
+        "role": "secondary_ink",
+        "hex": "#B5B4B2",
+        "dominance_pct": 15
+      },
+      {
+        "role": "accent",
+        "hex": "#E8536D",
+        "dominance_pct": 4
+      },
+      {
+        "role": "accent",
+        "hex": "#CDD05F",
+        "dominance_pct": 3
+      },
+      {
+        "role": "accent",
+        "hex": "#5B43A7",
+        "dominance_pct": 3
+      },
+      {
+        "role": "accent",
+        "hex": "#D2569B",
+        "dominance_pct": 2
+      },
+      {
+        "role": "accent",
+        "hex": "#DD8F50",
+        "dominance_pct": 1
+      }
+    ],
+    "saturation_ceiling": "vivid",
+    "banned_hues": [
+      "any colour on the figure's skin",
+      "sepia or warm toning of the greys",
+      "natural blue sky",
+      "flat pastel colours"
+    ]
+  },
+  "lighting_and_atmosphere": {
+    "key_light_direction": "large soft key from the upper front, about 30 degrees to one side, strong contrast curve",
+    "shadows": "dense neutral black under jaw, hair and torso, smooth photographic falloff on the skin",
+    "highlights_and_glow": "bright neutral-grey skin highlights, no bloom; colour patches behind glow by saturation, not by light",
+    "texture_and_grain": "vertical scraped-paint streaks, drips, scratched print texture over the background; fine scratches on the figure's outer edges only"
+  },
+  "composition_and_camera": {
+    "aspect_ratio": "4:5 portrait",
+    "layout_grammar": "single figure centred, filling about 65% of the width; low city skyline band behind at mid height",
+    "focal_hierarchy": "monochrome face -> saturated patches beside the head -> skyline band -> dark torso",
+    "depth_and_lens": "normal 50-85mm portrait feel on the figure, flat collage depth behind, eye-level or slightly low camera",
+    "negative_space_ratio": "tight: the figure fills the frame, background visible on both sides"
+  },
+  "materials_and_geometry": {
+    "surfaces": "matte print and scraped acrylic on canvas",
+    "shapes_and_edges": "clean photographic silhouette against ragged vertical paint edges and rectangular scraped blocks",
+    "icon_and_line_style": "no outlines; recurring vertical drips, thin scratches, rectangular scuffs"
+  },
+  "typography": null,
+  "reproduction_guardrails": {
+    "must_preserve": [
+      "The figure is fully neutral black-and-white: skin, hair and clothing",
+      "Saturated hot pink, acid yellow, orange, violet and blue appear only in the background",
+      "Background is a city skyline dissolving into vertical paint streaks and drips",
+      "Colour covers about 10-20% of the frame in uneven patches; the rest is grey and black",
+      "High contrast: deep blacks and bright grey skin with photographic detail on the face"
+    ],
+    "never_do": [
+      "Colour or tint on the skin, lips or eyes",
+      "An evenly rainbow-coloured background with no grey areas",
+      "Turning the figure into a line drawing, cartoon or 3D render",
+      "A clean, sharp, unpainted city photograph behind the figure",
+      "Paint drips or scratches across the eyes"
+    ],
+    "style_prompt_seed": "Neutral black-and-white high-contrast photographic figure against a distressed city-skyline collage, background scraped with vertical paint streaks and drips in hot pink, acid yellow, orange, violet and blue patches between charcoal greys, scratched canvas texture, colour only behind, figure stays monochrome."
+  }
+}

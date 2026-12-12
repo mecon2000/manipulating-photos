@@ -1,0 +1,93 @@
+{
+  "medium": {
+    "classification": "mixed",
+    "rendering_technique": "loose pencil and ballpoint contour drawing on tan toned paper, with flat semi-opaque gouache tints and opaque cream highlights; finished on the figure, unfinished outward",
+    "era_or_movement": "contemporary sketchbook illustration, life-drawing on toned paper"
+  },
+  "palette": {
+    "polarity": "light",
+    "temperature": "warm",
+    "colors": [
+      {
+        "role": "ground",
+        "hex": "#D9BD9F",
+        "dominance_pct": 34
+      },
+      {
+        "role": "surface",
+        "hex": "#C7A889",
+        "dominance_pct": 28
+      },
+      {
+        "role": "primary_ink",
+        "hex": "#AA8F73",
+        "dominance_pct": 17
+      },
+      {
+        "role": "secondary_ink",
+        "hex": "#47382D",
+        "dominance_pct": 7
+      },
+      {
+        "role": "accent",
+        "hex": "#B7814F",
+        "dominance_pct": 5
+      },
+      {
+        "role": "accent",
+        "hex": "#201715",
+        "dominance_pct": 5
+      },
+      {
+        "role": "accent",
+        "hex": "#F0E8D5",
+        "dominance_pct": 4
+      }
+    ],
+    "saturation_ceiling": "muted",
+    "banned_hues": [
+      "saturated blue",
+      "green as a large area",
+      "purple",
+      "neon colours",
+      "pure white paper",
+      "cold grey"
+    ]
+  },
+  "lighting_and_atmosphere": {
+    "key_light_direction": "window light from one side, about 60-90 degrees, marked by opaque cream patches",
+    "shadows": "light tan hatching, 2-3 tone steps; dense black scribble only in a few background blocks",
+    "highlights_and_glow": "thick cream-white gouache touches on hair, shoulders and edges facing the window; no glow",
+    "texture_and_grain": "visible paper tooth, parallel pencil hatching, small dry-brush marks"
+  },
+  "composition_and_camera": {
+    "aspect_ratio": "3:4 portrait",
+    "layout_grammar": "figure placed in a simply sketched interior; objects as bare outlines, a few dark blocks for balance",
+    "focal_hierarchy": "face with small rose blush -> cream highlights -> hatched body contour -> dark scribble blocks -> empty outlined objects",
+    "depth_and_lens": "flat drawing depth, 50mm eye-level",
+    "negative_space_ratio": "balanced: 40-50% bare tan paper showing through, including inside the figure"
+  },
+  "materials_and_geometry": {
+    "surfaces": "matte tan paper, graphite, dry gouache",
+    "shapes_and_edges": "thin broken contours, overlapping construction strokes, edges left open",
+    "icon_and_line_style": "fine dark pencil line, parallel hatching, dense vertical scribble for blacks, outline-only background objects"
+  },
+  "typography": null,
+  "reproduction_guardrails": {
+    "must_preserve": [
+      "Tan toned paper visible as the main skin and background tone",
+      "Thin loose pencil contours and parallel hatching on the figure",
+      "Opaque cream highlights only on the side facing the light",
+      "Background reduced to unfinished outline sketches with a few dense black scribbled blocks",
+      "Colour limited to small ochre-orange strips and a rose blush on the cheeks and lips"
+    ],
+    "never_do": [
+      "White paper or a fully painted background",
+      "Smooth airbrushed or photographic skin",
+      "Thick uniform cartoon outlines",
+      "Saturated or neon colour",
+      "Heavy scribble over the face or eyes"
+    ],
+    "style_prompt_seed": "Loose pencil drawing on warm tan toned paper, thin broken contours, parallel hatching, paper tone as skin, opaque cream gouache highlights on the light-facing side, small ochre strips, rose blush, background left as unfinished outlines with dense black scribbled blocks."
+  }
+}

@@ -1,0 +1,206 @@
+{
+  "schema": 1,
+  "name": "toned-paper-sketch",
+  "refs": [
+    "/home/rong/.openclaw/workspace/shared/refs/Done/toned paper sketch.png"
+  ],
+  "summary": "Loose pencil and gouache sketch on tan paper, with cream highlights and an unfinished outlined background.",
+  "palette": [
+    "#d9bd9f",
+    "#c7a889",
+    "#aa8f73",
+    "#47382d",
+    "#b7814f",
+    "#201715",
+    "#f0e8d5"
+  ],
+  "palettes": {
+    "style": {
+      "ink": "#201715",
+      "bg": "#d9bd9f",
+      "smoke": "#c7a889",
+      "ghost": "#87705b",
+      "skin": "#372b23",
+      "mid": "#47382d",
+      "key": "#aa8f73",
+      "accent": "#f0e8d5",
+      "accent2": "#201715"
+    }
+  },
+  "aspect": "3:4 portrait",
+  "base": {
+    "bw": false,
+    "look": "paper",
+    "edge_dissolve": 0,
+    "palette_name": "style",
+    "note": "forensic: the source is Instinct's restyle of the photo; colours kept as-is"
+  },
+  "background": {
+    "mode": "plate",
+    "note": "the restyled image's own background with the subject filled in"
+  },
+  "layers": [
+    {
+      "id": "enh_pencil_scribble",
+      "kind": "scribbles",
+      "z": "under",
+      "region": "around",
+      "params": {
+        "color": "$ink",
+        "opacity": 0.35,
+        "coverage": 0.15
+      },
+      "note": "loose sketch marks around the figure",
+      "enabled": true,
+      "enhance": true,
+      "riff": false
+    },
+    {
+      "id": "enh_ochre_strip",
+      "kind": "scrape_streaks",
+      "z": "under",
+      "region": "left",
+      "params": {
+        "color": "#B7814F",
+        "opacity": 0.45,
+        "direction": 90,
+        "width": 0.07,
+        "length": 0.5,
+        "density": 0.6,
+        "count": 1
+      },
+      "note": "dry ochre gouache strip",
+      "enabled": true,
+      "enhance": true,
+      "riff": false
+    },
+    {
+      "id": "enh_cream_rim",
+      "kind": "rim_light",
+      "z": "over",
+      "region": "anywhere",
+      "params": {
+        "color": "$accent",
+        "opacity": 0.45,
+        "direction": 200,
+        "width": 0.006,
+        "breakup": 0.7
+      },
+      "note": "broken cream gouache edge",
+      "enabled": true,
+      "enhance": true,
+      "riff": false
+    },
+    {
+      "id": "enh_grain",
+      "kind": "grain",
+      "z": "over",
+      "region": "anywhere",
+      "params": {
+        "opacity": 0.05,
+        "coverage": 1
+      },
+      "note": "print/film grain",
+      "enabled": true,
+      "enhance": true,
+      "riff": false
+    }
+  ],
+  "forensic": {
+    "style_json": "toned-paper-sketch.style.json",
+    "ref": "toned-paper-sketch.ref.jpg"
+  },
+  "style": {
+    "medium": {
+      "classification": "mixed",
+      "rendering_technique": "loose pencil and ballpoint contour drawing on tan toned paper, with flat semi-opaque gouache tints and opaque cream highlights; finished on the figure, unfinished outward",
+      "era_or_movement": "contemporary sketchbook illustration, life-drawing on toned paper"
+    },
+    "palette": {
+      "polarity": "light",
+      "temperature": "warm",
+      "colors": [
+        {
+          "role": "ground",
+          "hex": "#D9BD9F",
+          "dominance_pct": 34
+        },
+        {
+          "role": "surface",
+          "hex": "#C7A889",
+          "dominance_pct": 28
+        },
+        {
+          "role": "primary_ink",
+          "hex": "#AA8F73",
+          "dominance_pct": 17
+        },
+        {
+          "role": "secondary_ink",
+          "hex": "#47382D",
+          "dominance_pct": 7
+        },
+        {
+          "role": "accent",
+          "hex": "#B7814F",
+          "dominance_pct": 5
+        },
+        {
+          "role": "accent",
+          "hex": "#201715",
+          "dominance_pct": 5
+        },
+        {
+          "role": "accent",
+          "hex": "#F0E8D5",
+          "dominance_pct": 4
+        }
+      ],
+      "saturation_ceiling": "muted",
+      "banned_hues": [
+        "saturated blue",
+        "green as a large area",
+        "purple",
+        "neon colours",
+        "pure white paper",
+        "cold grey"
+      ]
+    },
+    "lighting_and_atmosphere": {
+      "key_light_direction": "window light from one side, about 60-90 degrees, marked by opaque cream patches",
+      "shadows": "light tan hatching, 2-3 tone steps; dense black scribble only in a few background blocks",
+      "highlights_and_glow": "thick cream-white gouache touches on hair, shoulders and edges facing the window; no glow",
+      "texture_and_grain": "visible paper tooth, parallel pencil hatching, small dry-brush marks"
+    },
+    "composition_and_camera": {
+      "aspect_ratio": "3:4 portrait",
+      "layout_grammar": "figure placed in a simply sketched interior; objects as bare outlines, a few dark blocks for balance",
+      "focal_hierarchy": "face with small rose blush -> cream highlights -> hatched body contour -> dark scribble blocks -> empty outlined objects",
+      "depth_and_lens": "flat drawing depth, 50mm eye-level",
+      "negative_space_ratio": "balanced: 40-50% bare tan paper showing through, including inside the figure"
+    },
+    "materials_and_geometry": {
+      "surfaces": "matte tan paper, graphite, dry gouache",
+      "shapes_and_edges": "thin broken contours, overlapping construction strokes, edges left open",
+      "icon_and_line_style": "fine dark pencil line, parallel hatching, dense vertical scribble for blacks, outline-only background objects"
+    },
+    "typography": null,
+    "reproduction_guardrails": {
+      "must_preserve": [
+        "Tan toned paper visible as the main skin and background tone",
+        "Thin loose pencil contours and parallel hatching on the figure",
+        "Opaque cream highlights only on the side facing the light",
+        "Background reduced to unfinished outline sketches with a few dense black scribbled blocks",
+        "Colour limited to small ochre-orange strips and a rose blush on the cheeks and lips"
+      ],
+      "never_do": [
+        "White paper or a fully painted background",
+        "Smooth airbrushed or photographic skin",
+        "Thick uniform cartoon outlines",
+        "Saturated or neon colour",
+        "Heavy scribble over the face or eyes"
+      ],
+      "style_prompt_seed": "Loose pencil drawing on warm tan toned paper, thin broken contours, parallel hatching, paper tone as skin, opaque cream gouache highlights on the light-facing side, small ochre strips, rose blush, background left as unfinished outlines with dense black scribbled blocks."
+    }
+  }
+}

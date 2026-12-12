@@ -1,0 +1,87 @@
+{
+  "medium": {
+    "classification": "mixed",
+    "rendering_technique": "realistic figure merged with thick digital paint: flat opaque brush swipes, spray, drips and spatter over a night-city photo-painting; sharp on the face, rough outward",
+    "era_or_movement": "cyberpunk street-art portrait, spray-paint mural meets photoreal digital painting"
+  },
+  "palette": {
+    "polarity": "dark",
+    "temperature": "neutral",
+    "colors": [
+      {
+        "role": "ground",
+        "hex": "#1C4550",
+        "dominance_pct": 24
+      },
+      {
+        "role": "surface",
+        "hex": "#3C2113",
+        "dominance_pct": 12
+      },
+      {
+        "role": "primary_ink",
+        "hex": "#217992",
+        "dominance_pct": 20
+      },
+      {
+        "role": "secondary_ink",
+        "hex": "#EF6971",
+        "dominance_pct": 12
+      },
+      {
+        "role": "accent",
+        "hex": "#E92C64",
+        "dominance_pct": 18
+      },
+      {
+        "role": "accent",
+        "hex": "#9E374B",
+        "dominance_pct": 14
+      }
+    ],
+    "saturation_ceiling": "vivid",
+    "banned_hues": [
+      "yellow-green",
+      "pastel tints",
+      "clean white",
+      "purple as a dominant hue",
+      "neutral grey background"
+    ]
+  },
+  "lighting_and_atmosphere": {
+    "key_light_direction": "two coloured sources: hot pink from one side, teal-cyan from the other, medium hardness, neutral front fill on the face",
+    "shadows": "deep teal and dark brown rather than pure black, soft on the face",
+    "highlights_and_glow": "small wet speculars on skin, glowing pink and orange window lights in the background, light bloom only there",
+    "texture_and_grain": "canvas tooth, dry-brush edges, fine spatter, long vertical drips"
+  },
+  "composition_and_camera": {
+    "aspect_ratio": "3:2 landscape (works in portrait)",
+    "layout_grammar": "figure centred; pink mass on one side and teal mass on the other, graffiti swipes entering from the lower corners",
+    "focal_hierarchy": "face -> hottest pink paint mass -> teal drips on the opposite side -> city lights",
+    "depth_and_lens": "85mm portrait feel, figure sharp, city blurred and painterly, eye-level",
+    "negative_space_ratio": "tight: paint and city fill the whole frame"
+  },
+  "materials_and_geometry": {
+    "surfaces": "opaque matte acrylic and spray over glossy skin",
+    "shapes_and_edges": "hair and clothing outer edges break up into paint strokes and spatter; face edge stays intact",
+    "icon_and_line_style": "chunky abstract graffiti swipes, vertical drips, dots; no readable letters"
+  },
+  "typography": null,
+  "reproduction_guardrails": {
+    "must_preserve": [
+      "One side of the frame dominated by hot pink/coral, the other by teal/cyan",
+      "Opaque paint swipes and long vertical drips across the background and clothing",
+      "Face stays realistic with natural skin, marked only by a few small paint flecks",
+      "Hair strands pick up pink on one side and teal on the other, breaking into paint",
+      "Night-city lights in pink and orange visible behind the paint"
+    ],
+    "never_do": [
+      "Monochrome or fully recoloured skin",
+      "Readable letters, words or tags",
+      "Clean studio or daylight background",
+      "Paint covering the eyes or mouth",
+      "Flat cartoon shading or thick outlines"
+    ],
+    "style_prompt_seed": "Realistic figure fused with street-art paint, hot pink mass on one side and teal-cyan on the other, opaque brush swipes, long vertical drips and spatter, hair breaking into coloured strokes, blurred night-city lights, natural skin with few paint flecks, canvas texture."
+  }
+}

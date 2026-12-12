@@ -1,0 +1,88 @@
+{
+  "medium": {
+    "classification": "photo",
+    "rendering_technique": "in-camera-style double exposure: a backlit dark figure filled with a second landscape exposure, soft photographic blending, fine detail on hair and contour",
+    "era_or_movement": "editorial double-exposure portrait photography, warm monochrome film palette"
+  },
+  "palette": {
+    "polarity": "light",
+    "temperature": "warm",
+    "colors": [
+      {
+        "role": "ground",
+        "hex": "#F2C99C",
+        "dominance_pct": 42
+      },
+      {
+        "role": "surface",
+        "hex": "#FDE9CC",
+        "dominance_pct": 12
+      },
+      {
+        "role": "primary_ink",
+        "hex": "#562914",
+        "dominance_pct": 20
+      },
+      {
+        "role": "secondary_ink",
+        "hex": "#B63810",
+        "dominance_pct": 14
+      },
+      {
+        "role": "accent",
+        "hex": "#E0722F",
+        "dominance_pct": 8
+      },
+      {
+        "role": "accent",
+        "hex": "#2F2010",
+        "dominance_pct": 4
+      }
+    ],
+    "saturation_ceiling": "balanced",
+    "banned_hues": [
+      "blue",
+      "green",
+      "purple/violet",
+      "pink",
+      "neutral grey",
+      "pure white"
+    ]
+  },
+  "lighting_and_atmosphere": {
+    "key_light_direction": "low sun from behind, close to the horizon line inside the figure; figure backlit, about 170 degrees from camera",
+    "shadows": "figure falls to deep brown (#2F2010) with soft edges; no black; shadows tinted burnt orange",
+    "highlights_and_glow": "one small pale-orange sun glow on the dune line with a soft halo; thin warm light through hair edges",
+    "texture_and_grain": "clean, very fine film grain; crisp wind ripples in sand, individual hair strands visible"
+  },
+  "composition_and_camera": {
+    "aspect_ratio": "3:2 landscape (works in portrait)",
+    "layout_grammar": "one large figure on an empty flat background",
+    "focal_hierarchy": "contour of the face -> sun glow inside the head -> dune ridge line -> hair strands",
+    "depth_and_lens": "85-135mm portrait feel, flat studio-like backdrop; dunes inside read as distant wide landscape",
+    "negative_space_ratio": "generous: 45-55% empty warm cream background, no objects"
+  },
+  "materials_and_geometry": {
+    "surfaces": "smooth sand, skin and translucent hair, matte",
+    "shapes_and_edges": "precise clean outer silhouette, soft gradient blends inside it",
+    "icon_and_line_style": "no drawn lines; recurring diagonal dune ridges and sand ripples"
+  },
+  "typography": null,
+  "reproduction_guardrails": {
+    "must_preserve": [
+      "Dunes and a low sun are visible inside the figure's silhouette, not behind it",
+      "Background is one empty, flat, cream-to-peach gradient",
+      "Only cream, orange, rust and dark brown appear in the frame",
+      "Facial features stay readable through the dune exposure",
+      "Outer silhouette stays clean, with fine backlit hair strands"
+    ],
+    "never_do": [
+      "A desert landscape placed behind the figure as a normal background",
+      "Blue sky, green, or any cool colour",
+      "Pure black silhouette with no inner detail",
+      "Paint, brush strokes, spatter or drawn outlines",
+      "Dune edges or sun disc covering the eyes"
+    ],
+    "style_prompt_seed": "Warm double-exposure photograph, dark backlit silhouette filled with desert dunes and low glowing sun on a ridge line, facial contour still readable, rust, burnt orange and deep brown inside, empty cream-to-peach gradient background, fine hair strands, soft blends, fine film grain."
+  }
+}

@@ -171,7 +171,7 @@ write the reason into `NOTES.md` and still create `DONE`.
 - The result gets split into layers (subject, background, accents), so keep the subject
   readable against the background. No text, no frame, no watermark.
 
-## Style prompt
+{extra}## Style prompt
 {prompt}
 
 ## Avoid (negative prompt)
@@ -179,7 +179,21 @@ write the reason into `NOTES.md` and still create `DONE`.
 """
 
 
-def stage(slug, photo, piece, n):
+STORY_MD = """## Story of this piece
+{story}
+
+Tell it **inside the style**: painted into the background with the same paint and light, behind
+or around her. Never across her face, never as readable text.
+
+"""
+SFW_MD = """## Safe for Instagram (required)
+Fully clothed as in the photo. No nudity, no nipples, no see-through fabric, no underboob; if
+clothing in the photo rides up or gapes, let it cover her properly. Do not sexualise the pose.
+
+"""
+
+
+def stage(slug, photo, piece, n, story="", sfw=False):
     R = load_recipe(slug)
     style = R["style"]
     d = INBOX / piece
@@ -200,9 +214,11 @@ def stage(slug, photo, piece, n):
     min_long = max(2048, max(pw, ph))          # never smaller than the photo we sent, at least 2K
     deliver = {"aspect_w_h": [pw, ph], "size": "largest native size", "upscale": False,
                "format": "jpg", "jpg_quality": 95}
-    (d / "REQUEST.md").write_text(REQUEST_MD.format(piece=piece, n=n, prompt=prompt, negative=neg))
+    (d / "REQUEST.md").write_text(REQUEST_MD.format(piece=piece, n=n, prompt=prompt, negative=neg + (", nudity, nipples, see-through clothing, underboob" if sfw else ""),
+                                                    extra=(STORY_MD.format(story=story) if story else "") +
+                                                          (SFW_MD if sfw else "")))
     (d / "request.json").write_text(json.dumps({"piece": piece, "recipe": slug, "photo": str(photo),
-                                                "n": n, "deliver": deliver,
+                                                "n": n, "deliver": deliver, "story": story, "sfw": sfw,
                                                 "upscale_here_to_px": min_long,     # ensure_size()
                                                 "staged": time.strftime("%F %T")}, indent=2))
     return d
@@ -215,7 +231,7 @@ def results(d):
 def cmd_piece(a):
     photo = Path(a.photo).expanduser().resolve()
     piece = a.name or f"{photo.stem}__{a.slug}"
-    d = stage(a.slug, photo, piece, a.n)
+    d = stage(a.slug, photo, piece, a.n, a.story, a.sfw)
     print(f"staged {d}", flush=True)
     if a.stage_only:
         return
@@ -348,7 +364,9 @@ def build(piece, pick, wildness, model="sonnet", strength=0.55, no_face=False):
         else:
             print(f"face restore rejected — keeping the generated face: {face['fail']}", flush=True)
     subprocess.run([PY, str(WF / "layer_compose.py"), "init", "--photo", str(chosen),
-                    "--recipe", req["recipe"], "--name", piece, "--wildness", str(wildness)], check=True)
+                    "--recipe", req["recipe"], "--name", piece, "--wildness", str(wildness),
+                    "--context", (f"Story of this piece (the riffs must serve it): {req['story']} " if req.get("story") else "") +
+                                 ("For Instagram: nothing sexual, no nudity." if req.get("sfw") else "")], check=True)
     (PIECES / piece / "forensic.json").write_text(json.dumps(
         {**req, "picked": str(chosen), "why": why, "face_restore": face,
          "results": [str(p) for p in results(d)]}, indent=2))
@@ -381,6 +399,8 @@ def main():
     p = sub.add_parser("piece"); p.add_argument("slug"); p.add_argument("--photo", required=True)
     p.add_argument("--name"); p.add_argument("--n", type=int, default=2)
     p.add_argument("--wildness", type=float, default=0.4); p.add_argument("--stage-only", action="store_true")
+    p.add_argument("--story", default="", help="what this piece says: goes to Instinct and to the riffs")
+    p.add_argument("--sfw", action="store_true", help="Instagram-safe: clothing rules in the request and the riffs")
     p.add_argument("--timeout", type=int, default=7200); p.add_argument("--model", default="sonnet")
     b = sub.add_parser("build"); b.add_argument("piece"); b.add_argument("--pick")
     b.add_argument("--wildness", type=float, default=0.4); b.add_argument("--model", default="sonnet")

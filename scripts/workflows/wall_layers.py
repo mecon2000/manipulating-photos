@@ -58,6 +58,7 @@ class Ctx:
     mesh: np.ndarray | None = None    # 468-pt face mesh (N,2) canvas px (pen sketches)
     hands: np.ndarray | None = None   # MediaPipe hands mask HxW 0-1 (selective drags)
     pic: np.ndarray | None = None     # the picture composited below this layer (bg_contrast kinds)
+    plate: np.ndarray | None = None   # the picture's own background, even when its row is switched off
     piece_dir: str | None = None      # the piece folder (layers that leave a helper file there)
 
     @property
@@ -1543,8 +1544,9 @@ def gen_backdrop(L, ctx):
         lu = (rgb @ np.array([0.3, 0.59, 0.11], np.float32))[..., None]
         rgb = rgb * (1 - g) + lu * g
     mess = float(p.get("mess", 0) or 0)       # 0-1: carry the original background's spilled paint over
-    if mess > 0 and ctx.pic is not None:      # (story backgrounds: a new scene, the same mess)
-        pic = np.clip(ctx.pic, 0, 1).astype(np.float32)
+    src = ctx.plate if ctx.plate is not None else ctx.pic   # the ORIGINAL background's paint, row on or off
+    if mess > 0 and src is not None:          # (story backgrounds: a new scene, the same mess)
+        pic = np.clip(src, 0, 1).astype(np.float32)
         hi, lo = pic.max(2), pic.min(2)
         sat = (hi - lo) / (hi + 1e-4)
         paint = np.clip((sat - 0.35) / 0.3, 0, 1) * np.clip((hi - 0.3) / 0.25, 0, 1)   # vivid paint, not dark grime

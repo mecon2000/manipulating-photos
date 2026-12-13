@@ -711,6 +711,7 @@ def build(d, P, full=False, all_layers=False, only=None, only_seeds=None, previe
     paper_layer = wl.Layer(out.copy(), np.ones((H, W), np.float32))
     stack = [{"id": "paper", "z": "base", "enabled": True, "layer": paper_layer}]
     if bg is not None:
+        ctx_args["plate"] = np.asarray(bg, np.float32)      # story backgrounds copy its mess, row on or off
         if bg_blur > 0:                            # edges mirrored, so the frame never darkens
             from scipy.ndimage import gaussian_filter as _gf
             bg = _gf(bg, (bg_blur * s, bg_blur * s, 0))

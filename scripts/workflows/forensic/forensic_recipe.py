@@ -238,7 +238,8 @@ def story_plan(a, photo):
     if a.vibe:
         vibes.put(model, a.vibe, str(orig))        # her session if the catalog knows the photo, else her default
     if a.plan:
-        plan = json.loads(Path(a.plan).read_text()) if Path(a.plan).exists() else json.loads(a.plan)
+        txt = a.plan.strip()
+        plan = json.loads(txt if txt.startswith("{") else Path(txt).read_text())   # inline JSON or a file
         return plan, model
     v = a.vibe or (vibes.get(model, str(orig)) or {}).get("vibe") if model else None
     if not v:

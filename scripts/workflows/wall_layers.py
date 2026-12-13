@@ -980,9 +980,15 @@ def gen_asset(L, ctx):
     rgb = np.zeros((ctx.H, ctx.W, 3), np.float32)
     al = np.zeros((ctx.H, ctx.W), np.float32)
     x0, y0, x1, y1 = region_box(L.get("region", "anywhere"), ctx)
+    if p.get("at"):        # exact placement: trim the white around the drawing, then at="x,y" = its centre, width = fraction of the frame
+        ys, xs = np.nonzero(alpha > 0.25)
+        if len(xs):
+            sl = slice(ys.min(), ys.max() + 1), slice(xs.min(), xs.max() + 1)
+            a, alpha = a[sl], alpha[sl]
+    sh, sw = alpha.shape
     target = int(math.sqrt(max(1, cov * ctx.W * ctx.H)) * 1.3)
-    sc = target / max(src.size)
-    w, h = max(8, int(src.size[0] * sc)), max(8, int(src.size[1] * sc))
+    sc = float(p.get("width", 0.3)) * ctx.W / sw if p.get("at") else target / max(sw, sh)
+    w, h = max(8, int(sw * sc)), max(8, int(sh * sc))
     A = cv2.resize(alpha, (w, h), interpolation=cv2.INTER_AREA)
     C = cv2.resize(a, (w, h), interpolation=cv2.INTER_AREA)
     if p.get("tint"):
@@ -990,6 +996,16 @@ def gen_asset(L, ctx):
     elif p.get("gray", True) not in (False, "false", 0, "0"):   # keep the palette: no brown moths
         C[:] = C.mean(2, keepdims=True)
     cx, cy = rng.uniform(x0, max(x0 + 1, x1)), rng.uniform(y0, max(y0 + 1, y1))
+    if p.get("at"):
+        fx, fy = (float(v) for v in str(p["at"]).split(","))
+        cx, cy = fx * ctx.W, fy * ctx.H
+        if p.get("rotate"):                       # degrees, about its own centre, nothing clipped
+            R = cv2.getRotationMatrix2D((w / 2, h / 2), -float(p["rotate"]), 1.0)
+            c, sn = abs(R[0, 0]), abs(R[0, 1])
+            nw, nh = int(h * sn + w * c) + 2, int(h * c + w * sn) + 2
+            R[:, 2] += ((nw - w) / 2, (nh - h) / 2)
+            A, C = cv2.warpAffine(A, R, (nw, nh)), cv2.warpAffine(C, R, (nw, nh), borderMode=cv2.BORDER_REPLICATE)
+            w, h = nw, nh
     X, Y = int(cx - w / 2), int(cy - h / 2)
     X0, Y0, X1, Y1 = max(0, X), max(0, Y), min(ctx.W, X + w), min(ctx.H, Y + h)
     if X1 > X0 and Y1 > Y0:

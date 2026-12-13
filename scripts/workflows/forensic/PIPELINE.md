@@ -45,6 +45,9 @@ dramatic paint on Nastia, 3 pieces"). Each piece:
    (max 2 rounds).
    `piece --story "..."` = what the piece says: one clear visual idea, sent to Instinct and to the riffs.
    `--sfw` = Instagram clothing rules. When several folders wait, list them in `forensic/INSTRUCTIONS.md`.
+   Instinct tends to ignore the story's object (crown, wings...). Add it as an `asset` layer instead:
+   `layer_compose.py add PIECE --id own_crown --kind asset --z under|over --param "prompt=..." tint=true color=#FDF6EC at=0.5,0.1 width=0.3 rotate=-7`
+   (`at` = exact centre, as fractions of the frame; placed drawings never fade out at the margins).
 3a. **Size check** (automatic). Instinct sends the native size and is told NOT to upscale (its upscales were poor); `build`
    Real-ESRGANs anything under `upscale_here_to_px` (`up_<result>.jpg`, Replicate, ~$0.005).
 3b. **Real face back** (`face_restore.py`, automatic, free). Generators "beautify" her into

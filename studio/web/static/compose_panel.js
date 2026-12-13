@@ -136,6 +136,7 @@ const SLIDERS = {
              ["radial", "burst from her head", 0, 1, 1, 0]],
   bg_cutout: [["opacity", "visibility", 0, 1, 0.02, 1], ["colors", "colours", 2, 12, 1, 5], ["simplify", "simpler shapes", 0.002, 0.06, 0.001, 0.02]],
   bg_mosaic: [["opacity", "visibility", 0, 1, 0.02, 1], ["size", "tile size", 0.01, 0.2, 0.005, 0.045]],
+  backdrop: [["opacity", "visibility", 0, 1, 0.02, 1], ["mess", "spilled paint (from the original)", 0, 1, 0.05, 0]],
   bg_counterlight: [["opacity", "visibility", 0, 1, 0.02, 0.7], ["width", "width", 0.02, 0.3, 0.005, 0.09]],
   asset: [["opacity", "visibility", 0, 1, 0.02, 0.9], ["coverage", "size", 0.01, 0.08, 0.002, 0.06],
           ["shadow", "shadow", 0, 1, 0.02, 0.6]],

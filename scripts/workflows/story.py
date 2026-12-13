@@ -116,7 +116,8 @@ def layers(plan, recipe, seed=1) -> list[dict]:
                     "region": "anywhere", "enabled": i == 1, "riff": False, "seed": seed + i,
                     "note": f"background: {scene}",
                     "params": {"prompt": st["backdrop_prompt"].format(scene=scene, summary=recipe.get("summary", "")),
-                               "literal": True, "bg_seed": seed + i, "opacity": 1.0}})
+                               "literal": True, "bg_seed": seed + i, "opacity": 1.0,
+                               "mess": float(st.get("backdrop_mess", 0))}})
     return out
 
 

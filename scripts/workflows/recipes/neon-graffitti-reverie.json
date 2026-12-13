@@ -419,6 +419,7 @@
   "story": {
     "motif_prompt": "{object}, rough one-colour spray paint drawing, street-art stencil style, a few small paint drips, isolated on pure white background, no text, no letters",
     "motif_color": "#FDF6EC",
-    "backdrop_prompt": "{scene}, street-art painting: hot pink paint mass on the left side, teal-cyan on the right side, opaque brush swipes, long vertical paint drips and spatter, glowing lights, canvas texture"
+    "backdrop_prompt": "{scene}, as a messy street-art wall painting: the whole scene half buried under paint, thick opaque hot-pink paint swipes over the left side and teal-cyan swipes over the right, dozens of long vertical paint drips running down from the top edge, heavy splatter and spray mist, overspray and grime, blurred glowing lights behind the paint, canvas texture",
+    "backdrop_mess": 0.8
   }
 }

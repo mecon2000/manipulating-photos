@@ -215,7 +215,7 @@ KINDS = {"bg_tone": gen_bg_tone, "her_tone": gen_her_tone, "bg_grain": gen_bg_gr
          "bg_smear": gen_bg_smear, "bg_cutout": gen_bg_cutout, "bg_mosaic": gen_bg_mosaic,
          "bg_counterlight": gen_bg_counterlight}
 # depend on the pixels below them (their cache key must include what is below)
-SEES_PICTURE = tuple(k for k in KINDS if k not in ("bg_grain", "bg_counterlight"))
+SEES_PICTURE = tuple(k for k in KINDS if k not in ("bg_grain", "bg_counterlight")) + ("backdrop",)
 
 
 def _row(i, kind, z, note, **params):

@@ -1542,6 +1542,15 @@ def gen_backdrop(L, ctx):
     if g > 0:
         lu = (rgb @ np.array([0.3, 0.59, 0.11], np.float32))[..., None]
         rgb = rgb * (1 - g) + lu * g
+    mess = float(p.get("mess", 0) or 0)       # 0-1: carry the original background's spilled paint over
+    if mess > 0 and ctx.pic is not None:      # (story backgrounds: a new scene, the same mess)
+        pic = np.clip(ctx.pic, 0, 1).astype(np.float32)
+        hi, lo = pic.max(2), pic.min(2)
+        sat = (hi - lo) / (hi + 1e-4)
+        paint = np.clip((sat - 0.35) / 0.3, 0, 1) * np.clip((hi - 0.3) / 0.25, 0, 1)   # vivid paint, not dark grime
+        paint = cv2.GaussianBlur(paint, (0, 0), max(0.6, 0.0012 * max(ctx.W, ctx.H)))
+        a = np.clip(paint * mess * 1.15, 0, 1)[..., None]
+        rgb = rgb * (1 - a) + pic * a
     return Layer(rgb, np.full((ctx.H, ctx.W), float(p.get("opacity", 1.0)), np.float32))
 
 

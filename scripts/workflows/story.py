@@ -2,7 +2,8 @@
 """Story step: turn the model's VIBE (vibes.py) into one visual idea per piece.
 
 A plan = {"story": "...", "motif": {"object", "at": [x, y], "width", "rotate", "z"},
-          "backgrounds": ["scene", "scene", "scene"], "split": "where pink meets teal"}
+          "backgrounds": ["scene", "scene", "scene"], "split": "where pink meets teal",
+          "palette": ["colour A", "colour B"]  (optional: replaces the recipe's pink / teal in the backgrounds)}
 
 - propose(photo, vibe, recipe)  -> plan (claude -p looks at the photo; needs the Claude login,
                                    so outside the sandbox)
@@ -111,11 +112,16 @@ def layers(plan, recipe, seed=1) -> list[dict]:
                                "color": st.get("motif_color", "#FDF6EC"), "opacity": 0.95,
                                "at": f"{float(at[0]):.3f},{float(at[1]):.3f}",
                                "width": float(m.get("width", 0.3)), "rotate": float(m.get("rotate", 0))}})
+    bp = st["backdrop_prompt"]
+    pal = plan.get("palette") or []
+    if len(pal) == 2:      # this piece's own two colours replace the recipe's pink / teal
+        for old, new in (("hot-pink", pal[0]), ("pink", pal[0]), ("teal-cyan", pal[1]), ("teal", pal[1])):
+            bp = bp.replace(old, new)
     for i, scene in enumerate(plan.get("backgrounds") or [], 1):
         out.append({"id": f"story_bg_{i}", "theme": "story", "kind": "backdrop", "z": "under",
                     "region": "anywhere", "enabled": i == 1, "riff": False, "seed": seed + i,
                     "note": f"background: {scene}",
-                    "params": {"prompt": st["backdrop_prompt"].format(scene=scene, summary=recipe.get("summary", "")),
+                    "params": {"prompt": bp.format(scene=scene, summary=recipe.get("summary", "")),
                                "literal": True, "bg_seed": seed + i, "opacity": 1.0,
                                "mess": float(st.get("backdrop_mess", 0))}})
     return out

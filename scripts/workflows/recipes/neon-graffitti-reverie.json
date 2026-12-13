@@ -415,5 +415,10 @@
       ],
       "style_prompt_seed": "Realistic figure fused with street-art paint, hot pink mass on one side and teal-cyan on the other, opaque brush swipes, long vertical drips and spatter, hair breaking into coloured strokes, blurred night-city lights, natural skin with few paint flecks, canvas texture."
     }
+  },
+  "story": {
+    "motif_prompt": "{object}, rough one-colour spray paint drawing, street-art stencil style, a few small paint drips, isolated on pure white background, no text, no letters",
+    "motif_color": "#FDF6EC",
+    "backdrop_prompt": "{scene}, street-art painting: hot pink paint mass on the left side, teal-cyan on the right side, opaque brush swipes, long vertical paint drips and spatter, glowing lights, canvas texture"
   }
 }

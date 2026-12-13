@@ -193,7 +193,7 @@ clothing in the photo rides up or gapes, let it cover her properly. Do not sexua
 """
 
 
-def stage(slug, photo, piece, n, story="", sfw=False):
+def stage(slug, photo, piece, n, story="", sfw=False, plan=None, model=None, orig=None):
     R = load_recipe(slug)
     style = R["style"]
     d = INBOX / piece
@@ -219,6 +219,7 @@ def stage(slug, photo, piece, n, story="", sfw=False):
                                                           (SFW_MD if sfw else "")))
     (d / "request.json").write_text(json.dumps({"piece": piece, "recipe": slug, "photo": str(photo),
                                                 "n": n, "deliver": deliver, "story": story, "sfw": sfw,
+                                                "plan": plan, "model": model, "orig": str(orig or photo),
                                                 "upscale_here_to_px": min_long,     # ensure_size()
                                                 "staged": time.strftime("%F %T")}, indent=2))
     return d
@@ -228,10 +229,34 @@ def results(d):
     return sorted(p for p in d.glob("result*") if p.suffix.lower() in EXTS)
 
 
+def story_plan(a, photo):
+    """The vibe -> one visual idea (story.py). Returns (plan, model); exits 3 if no vibe is known
+    (the owner gives vibes per model per session: ask, don't invent)."""
+    import vibes, story as ST
+    orig = Path(a.orig).expanduser() if a.orig else photo
+    model = a.model or vibes.model_of(orig) or (a.name or "").split("_")[0] or None
+    if a.vibe:
+        vibes.put(model, a.vibe, str(orig))        # her session if the catalog knows the photo, else her default
+    if a.plan:
+        plan = json.loads(Path(a.plan).read_text()) if Path(a.plan).exists() else json.loads(a.plan)
+        return plan, model
+    v = a.vibe or (vibes.get(model, str(orig)) or {}).get("vibe") if model else None
+    if not v:
+        print(f"NO VIBE for {model or 'this model'}: ask the owner what she gives in this session "
+              "(e.g. 'freedom, powerful woman'), then pass --vibe '...' (it is saved). --no-story skips this step.")
+        sys.exit(3)
+    return ST.propose(photo, v, load_recipe(a.slug), model or "her", a.model_llm), model
+
+
 def cmd_piece(a):
     photo = Path(a.photo).expanduser().resolve()
     piece = a.name or f"{photo.stem}__{a.slug}"
-    d = stage(a.slug, photo, piece, a.n, a.story, a.sfw)
+    plan, model = (None, None) if a.no_story else story_plan(a, photo)
+    story = a.story
+    if plan and not story:
+        import story as ST
+        story = ST.instinct_text(plan.get("vibe", ""), plan)
+    d = stage(a.slug, photo, piece, a.n, story, a.sfw, plan, model, a.orig)
     print(f"staged {d}", flush=True)
     if a.stage_only:
         return
@@ -240,7 +265,7 @@ def cmd_piece(a):
         if time.time() - t0 > a.timeout:
             sys.exit(f"timeout: Instinct didn't finish {d}")
         time.sleep(10)
-    build(piece, None, a.wildness, a.model)
+    build(piece, None, a.wildness, a.model_llm)
 
 
 # ---------- Tensor Art fallback ----------
@@ -367,6 +392,9 @@ def build(piece, pick, wildness, model="sonnet", strength=0.55, no_face=False):
                     "--recipe", req["recipe"], "--name", piece, "--wildness", str(wildness),
                     "--context", (f"Story of this piece (the riffs must serve it): {req['story']} " if req.get("story") else "") +
                                  ("For Instagram: nothing sexual, no nudity." if req.get("sfw") else "")], check=True)
+    if req.get("plan"):        # the story step: her vibe as an object + themed backgrounds (story.py)
+        import story as ST
+        ST.apply(PIECES / piece, req["plan"], R)
     (PIECES / piece / "forensic.json").write_text(json.dumps(
         {**req, "picked": str(chosen), "why": why, "face_restore": face,
          "results": [str(p) for p in results(d)]}, indent=2))
@@ -401,7 +429,12 @@ def main():
     p.add_argument("--wildness", type=float, default=0.4); p.add_argument("--stage-only", action="store_true")
     p.add_argument("--story", default="", help="what this piece says: goes to Instinct and to the riffs")
     p.add_argument("--sfw", action="store_true", help="Instagram-safe: clothing rules in the request and the riffs")
-    p.add_argument("--timeout", type=int, default=7200); p.add_argument("--model", default="sonnet")
+    p.add_argument("--timeout", type=int, default=7200); p.add_argument("--model-llm", default="sonnet")
+    p.add_argument("--model", help="the person in the photo (default: from the _photos folder or --name)")
+    p.add_argument("--vibe", help="what she gives in this session (saved to the photo catalog for next time)")
+    p.add_argument("--orig", help="the original photo, when --photo is a prepared copy (finds her session)")
+    p.add_argument("--plan", help="story plan JSON (file or text) instead of asking the planner")
+    p.add_argument("--no-story", action="store_true", help="skip the vibe/story step")
     b = sub.add_parser("build"); b.add_argument("piece"); b.add_argument("--pick")
     b.add_argument("--wildness", type=float, default=0.4); b.add_argument("--model", default="sonnet")
     b.add_argument("--engine", choices=["auto", "tensor"], default="auto",

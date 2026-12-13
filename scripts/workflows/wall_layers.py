@@ -980,14 +980,15 @@ def gen_asset(L, ctx):
     rgb = np.zeros((ctx.H, ctx.W, 3), np.float32)
     al = np.zeros((ctx.H, ctx.W), np.float32)
     x0, y0, x1, y1 = region_box(L.get("region", "anywhere"), ctx)
-    if p.get("at"):        # exact placement: trim the white around the drawing, then at="x,y" = its centre, width = fraction of the frame
+    at = p.get("at") or ("x" in p and "y" in p)
+    if at:                 # exact placement: trim the white around the drawing, then at="x,y" = its centre, width = fraction of the frame
         ys, xs = np.nonzero(alpha > 0.25)
         if len(xs):
             sl = slice(ys.min(), ys.max() + 1), slice(xs.min(), xs.max() + 1)
             a, alpha = a[sl], alpha[sl]
     sh, sw = alpha.shape
     target = int(math.sqrt(max(1, cov * ctx.W * ctx.H)) * 1.3)
-    sc = float(p.get("width", 0.3)) * ctx.W / sw if p.get("at") else target / max(sw, sh)
+    sc = float(p.get("width", 0.3)) * ctx.W / sw if at else target / max(sw, sh)
     w, h = max(8, int(sw * sc)), max(8, int(sh * sc))
     interp = cv2.INTER_AREA if sc < 1 else cv2.INTER_LINEAR     # AREA turns blocky when enlarging
     A = cv2.resize(alpha, (w, h), interpolation=interp)
@@ -997,8 +998,9 @@ def gen_asset(L, ctx):
     elif p.get("gray", True) not in (False, "false", 0, "0"):   # keep the palette: no brown moths
         C[:] = C.mean(2, keepdims=True)
     cx, cy = rng.uniform(x0, max(x0 + 1, x1)), rng.uniform(y0, max(y0 + 1, y1))
-    if p.get("at"):
-        fx, fy = (float(v) for v in str(p["at"]).split(","))
+    if at:                 # x / y (the panel's sliders) win over "at"
+        fx, fy = (float(v) for v in str(p.get("at") or "0.5,0.15").split(","))
+        fx, fy = float(p.get("x", fx)), float(p.get("y", fy))
         cx, cy = fx * ctx.W, fy * ctx.H
         if p.get("rotate"):                       # degrees, about its own centre, nothing clipped
             R = cv2.getRotationMatrix2D((w / 2, h / 2), -float(p["rotate"]), 1.0)
@@ -1518,7 +1520,8 @@ def gen_backdrop(L, ctx):
         rgb = _recolor(np.clip(rgb * float(p.get("brightness", 1.0)), 0, 1), p)
         return Layer(rgb, np.full((ctx.H, ctx.W), float(p.get("opacity", 1.0)), np.float32))
     prompt = p.get("prompt") or L.get("note") or "abstract dark painted background"
-    prompt += ", abstract background texture only, no people, no figure, no face, no text"
+    prompt += (", no people, no figure, no face, no text" if p.get("literal")      # a real scene (story backgrounds)
+               else ", abstract background texture only, no people, no figure, no face, no text")
     seed = int(p.get("bg_seed", 1))
     land = ctx.W >= ctx.H
     w, h = (1344, 896) if land else (896, 1344)

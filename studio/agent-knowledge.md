@@ -162,3 +162,13 @@ Tools: `compose_get` (stack, base/background, open questions, open pinned notes 
 - **Real splatter textures**: `scripts/workflows/ink_texture.py clean SRC OUT` turns a real splatter photo into an ink mask (Lab distance from local paper; hair/fibres dropped); `tile OUT W H SEED A.png B.png` covers a full frame. Cleaned masks live in `shared/deconstruct/assets/splatter/` (A_flick_drops, C_ink_flicks — both CC BY 2.0, credit if published). Use as `kind: splatter`, `params.image=<png>`, `params.color=$ink` (or any $role) so it follows the palette.
 - **Palette tokens everywhere**: besides named-palette roles, `$pal0..$palN`, `$dark`, `$light` (and `$ink` = darkest when no named palette defines it) resolve from the piece's plain colour list.
 - **Her vs. the background** (`bg_contrast.py`): layers that separate her by one difference each. `bg_tone` (brightness / contrast / saturation / temperature), `bg_grain`, `bg_pattern` (shape dots|lines|cross|waves), `bg_mess`, `bg_smear` (radial=1 bursts from her head), `bg_cutout`, `bg_mosaic`, `bg_counterlight`, and on her `her_tone`, `her_pattern` (never on the face). One or two at a time; pair opposites (bg_cool + her_warm, bg_dots + her_lines). The picture's own background: `background.enabled / blur / opacity / brightness`. Film grain amount: `finish.grain`.
+
+
+## Story layers (vibe step, forensic pieces)
+- `story_motif` = the drawn object that carries the model's vibe (crown, wings, chain...). Move/resize it with
+  `set PIECE story_motif.x=0.5 story_motif.y=0.12 story_motif.width=0.3 story_motif.rotate=-8` (fractions of the frame).
+  A different object: `set PIECE story_motif.prompt="<object>, rough one-colour spray paint drawing, ... isolated on pure white background, no text"`.
+  Never over her eyes or mouth.
+- `story_bg_1..3` = themed painted backgrounds (sky, arena, ...). Keep exactly ONE on (or none = the picture's own background).
+  If she leans on/holds something that is part of the original background, a story background erases it — keep them off.
+- Her vibe lives in the photo catalog (`scripts/workflows/vibes.py`); new ideas for a piece: `story.py apply PIECE --propose`.

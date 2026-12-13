@@ -115,6 +115,16 @@ def api_thumb(path: str, w: int = 360):
         raise HTTPException(415, f"not an image: {e}")
 
 
+@router.get("/api/compose/vibe")
+def api_vibe(photo: str):
+    """The vibe the photographer gave for this model (+ session), for the New-piece form."""
+    try:
+        p = safe_source(photo)
+    except PermissionError as e:
+        raise HTTPException(403, str(e))
+    return compose.vibe_for(str(p))
+
+
 @router.post("/api/compose/init")
 def api_init(body: dict = Body(...)):
     try:
@@ -127,7 +137,8 @@ def api_init(body: dict = Body(...)):
         job = compose.start_init(str(photo), str(body.get("recipe", "")),
                                  float(body.get("wildness", 0.5)),
                                  crop=body.get("crop"), custom=body.get("custom") or None,
-                                 extra_set=body.get("set") or None)
+                                 extra_set=body.get("set") or None,
+                                 vibe=str(body.get("vibe") or "").strip() or None)
     except FileExistsError as e:
         raise HTTPException(409, f"piece exists: {e}")
     except FileNotFoundError as e:

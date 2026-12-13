@@ -48,6 +48,17 @@ dramatic paint on Nastia, 3 pieces"). Each piece:
    Instinct tends to ignore the story's object (crown, wings...). Add it as an `asset` layer instead:
    `layer_compose.py add PIECE --id own_crown --kind asset --z under|over --param "prompt=..." tint=true color=#FDF6EC at=0.5,0.1 width=0.3 rotate=-7`
    (`at` = exact centre, as fractions of the frame; placed drawings never fade out at the margins).
+   **Story step (vibe → one visual idea).** The owner gives a model's *vibe* per session
+   ("freedom, a powerful woman who kicks her way up"). It lives in the photo catalog
+   (`vibes.py get/set/list`, table `vibes`: per model + session, NULL session = her default).
+   `piece` looks it up (`--orig` = the original photo when `--photo` is a prepared copy); with no
+   vibe it exits 3: **ask the owner**, then `--vibe "..."` (saved). `story.py propose` turns the vibe
+   into a plan (one object + 3 background scenes + where the colour split runs); the story text goes
+   to Instinct; `build` then adds `story_motif` (the object, drawn the recipe's way: recipe
+   `"story": {motif_prompt, motif_color, backdrop_prompt}`) and `story_bg_1..3` (themed painted
+   backgrounds, first on). Re-plan an existing piece: `story.py apply PIECE --propose` or
+   `--plan plan.json`. Watch out: anything in the ORIGINAL background (a bench she leans on,
+   cigarette smoke) vanishes under a story background — keep `story_bg_*` off there.
 3a. **Size check** (automatic). Instinct sends the native size and is told NOT to upscale (its upscales were poor); `build`
    Real-ESRGANs anything under `upscale_here_to_px` (`up_<result>.jpg`, Replicate, ~$0.005).
 3b. **Real face back** (`face_restore.py`, automatic, free). Generators "beautify" her into

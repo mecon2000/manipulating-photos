@@ -325,12 +325,22 @@ def do_pick(piece: str, qid: str, choice: str, comment: str = "") -> dict:
     return summary(piece)
 
 
+def vibe_for(photo: str) -> dict:
+    """{'model', 'vibe' (or ''), 'scope'}: what scripts/workflows/vibes.py knows for her."""
+    import sys
+    sys.path.insert(0, str(REPO / "scripts" / "workflows"))
+    import vibes
+    model = vibes.model_of(photo)
+    v = vibes.get(model, photo) if model else None
+    return {"model": model or "", "vibe": (v or {}).get("vibe", ""), "scope": (v or {}).get("scope", "")}
+
+
 def piece_name_for(photo: str, recipe: str) -> str:
     return f"{Path(photo).stem}__{recipe}"
 
 
 def start_init(photo: str, recipe: str, wildness: float, crop=None,
-               custom: str | None = None, extra_set=None) -> dict:
+               custom: str | None = None, extra_set=None, vibe: str | None = None) -> dict:
     """Kick `init` in a background thread (riffs take ~1 min). Activity +
     ntfy via activity.py (key 'compose:<piece>')."""
     if not (RECIPES / f"{recipe}.json").is_file():
@@ -374,7 +384,9 @@ def start_init(photo: str, recipe: str, wildness: float, crop=None,
                 log.parent.mkdir(parents=True, exist_ok=True)
                 with _lock(name), open(log, "w") as lf:
                     r = subprocess.run([str(VENV_PYTHON), str(FORENSIC), "piece", recipe, "--photo", photo,
-                                        "--name", name, "--wildness", args[args.index("--wildness") + 1]],
+                                        "--name", name, "--wildness", args[args.index("--wildness") + 1],
+                                        *(["--no-story"] if (vibe or "").lower() in ("none", "no", "-") else
+                                          ["--vibe", vibe] if vibe else [])],
                                        stdout=lf, stderr=subprocess.STDOUT, text=True, env=_env(), timeout=4 * 3600)
                 if r.returncode != 0:
                     raise RuntimeError(log.read_text()[-800:])

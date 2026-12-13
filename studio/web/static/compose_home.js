@@ -188,10 +188,21 @@ async function upload(file) {
 
 function updateSummary() {
   sel.photo = $("photo-path").value.trim() || sel.picked;
+  if (sel.photo && sel.photo !== sel.vibeFor) loadVibe(sel.photo);
   $("sel-summary").textContent = sel.recipe && sel.photo
     ? `${baseName(sel.photo)} × ${sel.recipe}`
     : "pick a technique + photo";
   $("start-btn").disabled = !(sel.recipe && sel.photo);
+}
+
+async function loadVibe(photo) {     // her saved vibe (photo catalog), so the story step has it
+  sel.vibeFor = photo;
+  try {
+    const v = await api(`/vibe?photo=${encodeURIComponent(photo)}`);
+    if (sel.vibeFor !== photo) return;
+    $("vibe-who").textContent = v.model ? `— ${v.model}${v.scope === "session" ? ", this session" : ""}` : "";
+    if (v.vibe || !$("vibe").dataset.typed) $("vibe").value = v.vibe || "";
+  } catch (e) { /* not a catalogued photo: the field stays as typed */ }
 }
 
 async function start() {
@@ -204,7 +215,8 @@ async function start() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ photo: sel.photo, recipe: sel.recipe,
                              wildness: parseFloat($("wildness").value),
-                             custom: crop || null }),
+                             custom: crop || null,
+                             vibe: $("vibe").value.trim() || null }),
     });
     watching.add(job.id);
     toast("Building — ~1 min. Stay or leave, you'll get a ping.");
@@ -241,6 +253,7 @@ function init() {
   });
   $("photo-path").addEventListener("input", updateSummary);
   $("upload-in").addEventListener("change", (e) => { if (e.target.files[0]) upload(e.target.files[0]); });
+  $("vibe").addEventListener("input", (e) => { e.target.dataset.typed = "1"; });
   $("wildness").addEventListener("input", (e) => { $("wild-val").textContent = e.target.value; });
   $("start-btn").onclick = start;
   refresh();

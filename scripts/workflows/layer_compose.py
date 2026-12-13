@@ -913,7 +913,7 @@ def build(d, P, full=False, all_layers=False, only=None, only_seeds=None, previe
         lay = run(L)
         if lay is not None:
             if L["kind"] not in ("backdrop", "spike_burst", "drop_shadow", "wash") and L["kind"] not in wl.bg_contrast.KINDS \
-                    and not L.get("params", {}).get("at"):     # a full background must not fade at the margins
+                    and not (L.get("params", {}).get("at") or "x" in L.get("params", {})):     # a full background must not fade at the margins
                 lay.alpha = lay.alpha * (1 - quiet + quiet * focus)
             emit(L, lay)
 
@@ -937,7 +937,8 @@ def build(d, P, full=False, all_layers=False, only=None, only_seeds=None, previe
     for L in [x for x in gen_set if x["z"] == "over"]:
         lay = run(L)
         if lay is not None:
-            fade = 1.0 if L["kind"] in ("dot_rows", "micro_text", "print", "torn_strip", "her_tone", "her_pattern") or L.get("params", {}).get("at") else \
+            fade = 1.0 if L["kind"] in ("dot_rows", "micro_text", "print", "torn_strip", "her_tone", "her_pattern") or L.get("params", {}).get("at") \
+                or "x" in L.get("params", {}) else \
                 (1 - quiet * 0.5 + quiet * 0.5 * focus)
             # a pen drawing of her eyes doesn't cover them — it's exempt from the guard
             lay.alpha = lay.alpha * (1 if L["kind"] in ("pen_outline", "subject_fill", "torn_strip", "her_tone") else (1 - protect)) * fade

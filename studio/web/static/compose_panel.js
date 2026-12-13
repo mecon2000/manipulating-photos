@@ -141,13 +141,24 @@ const SLIDERS = {
           ["shadow", "shadow", 0, 1, 0.02, 0.6]],
 };
 const GENERIC_SLIDERS = [["opacity", "visibility", 0, 1, 0.02, 0.8]];   // every layer gets at least this
-const slidersFor = (kind) => SLIDERS[kind] || GENERIC_SLIDERS;
+const PLACED = [["opacity", "visibility", 0, 1, 0.02, 0.95], ["x", "left ↔ right", 0, 1, 0.005, 0.5],
+                ["y", "up ↕ down", 0, 1, 0.005, 0.15], ["width", "size", 0.05, 1.4, 0.01, 0.3],
+                ["rotate", "rotate", -45, 45, 1, 0]];
+const placed = (L) => L.kind === "asset" && L.params && (L.params.at || L.params.x != null);
+const atXY = (L) => String(L.params.at || "0.5,0.15").split(",").map(Number);
+const slidersFor = (L) => (typeof L === "string" ? SLIDERS[L] : placed(L) ? PLACED : SLIDERS[L.kind || L.id])
+  || GENERIC_SLIDERS;
 const openSliders = new Set();   // survives panel re-renders
 
 function sliderBox(L, ctx) {
   const box = el("div", "layer-sliders");
   const P = L.params || (L.params = {});
-  for (const [k, label, lo, hi, step, def] of slidersFor(L.kind || L.id)) {
+  if (placed(L)) {                       // the story drawing: x / y start from its "at"
+    const [ax, ay] = atXY(L);
+    if (P.x == null) P.x = ax;
+    if (P.y == null) P.y = ay;
+  }
+  for (const [k, label, lo, hi, step, def] of slidersFor(L)) {
     const row = el("label", "slider-row");
     const val = el("span", "slider-val");
     const r = el("input");
@@ -174,6 +185,13 @@ function sliderBox(L, ctx) {
     box.appendChild(row);
   }
   return box;
+}
+
+function label(L) {           // story layers read as what they are, not story_bg_2
+  const m = /^background: (.*)/.exec(L.note || "");
+  if (L.id.startsWith("story_bg") && m) return "background: " + m[1].split(",")[0].slice(0, 38);
+  if (L.id === "story_motif") return "story drawing";
+  return pretty(L.id);
 }
 
 function pretty(id) {
@@ -220,7 +238,7 @@ function layerRows(wrap, L, ctx, list) {
   cb.checked = !!L.enabled;
   cb.onchange = () => ctx.onToggle(L, cb.checked);
   // one readable name; the generator type + blend live in the tooltip
-  const name = el("button", "layer-name", pretty(L.id));
+  const name = el("button", "layer-name", label(L));
   name.title = `${L.id} · ${L.kind || ""}${L.blend && L.blend !== "normal" ? " · " + L.blend : ""} — tap for the note`;
   if (L.ink != null && L.ink < 0.003 && L.enabled) {
     const f = el("span", "riff-badge faint-badge", "faint");

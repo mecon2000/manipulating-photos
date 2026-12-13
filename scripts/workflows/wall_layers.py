@@ -989,8 +989,9 @@ def gen_asset(L, ctx):
     target = int(math.sqrt(max(1, cov * ctx.W * ctx.H)) * 1.3)
     sc = float(p.get("width", 0.3)) * ctx.W / sw if p.get("at") else target / max(sw, sh)
     w, h = max(8, int(sw * sc)), max(8, int(sh * sc))
-    A = cv2.resize(alpha, (w, h), interpolation=cv2.INTER_AREA)
-    C = cv2.resize(a, (w, h), interpolation=cv2.INTER_AREA)
+    interp = cv2.INTER_AREA if sc < 1 else cv2.INTER_LINEAR     # AREA turns blocky when enlarging
+    A = cv2.resize(alpha, (w, h), interpolation=interp)
+    C = cv2.resize(a, (w, h), interpolation=interp)
     if p.get("tint"):
         C[:] = hex_rgb(p.get("color", "#111111"))
     elif p.get("gray", True) not in (False, "false", 0, "0"):   # keep the palette: no brown moths
